@@ -1,0 +1,3019 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Garuda Chain ID — Trading Competition Supported by Aster</title>
+  <!-- TradingView Lightweight Charts (Open-Source) -->
+  <script src="https://unpkg.com/lightweight-charts@4.2.3/dist/lightweight-charts.standalone.production.js"></script>
+  <!-- Supabase JS Client v2 -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg: #060709;
+      --surface: #0c0d11;
+      --surface-2: #12141a;
+      --border: #232018;
+      --border-soft: #171612;
+      --text: #eceae4;
+      --muted: #8e8a80;
+      --gold: #e0c184;
+      --gold-strong: #d4af37;
+      --gold-soft: rgba(224, 193, 132, 0.12);
+      --gold-border: rgba(224, 193, 132, 0.34);
+      --green: #34d399;
+      --red: #f87171;
+      --amber: #f59e0b;
+      --silver: #cbd5e1;
+      --bronze: #d98a54;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background:
+        radial-gradient(circle at 15% -10%, rgba(212, 175, 55, 0.12) 0%, transparent 45%),
+        radial-gradient(circle at 85% 0%, rgba(224, 193, 132, 0.06) 0%, transparent 40%),
+        var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      min-height: 100vh;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 26px 20px 56px;
+    }
+
+    /* Setup Warning Banner */
+    .config-alert {
+      display: none;
+      background: rgba(248, 113, 113, 0.12);
+      border: 1px solid rgba(248, 113, 113, 0.45);
+      color: #fecaca;
+      border-radius: 10px;
+      padding: 13px 16px;
+      margin-bottom: 18px;
+      font-family: var(--mono);
+      font-size: 12.5px;
+    }
+
+    .config-alert.show { display: block; }
+
+    /* Top Navbar */
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 26px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 18px; }
+
+    /* Bingkai Logo Bulat Emas Metalik Ganda (Ala The Asterverse) */
+    .brand-logo {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      padding: 2.5px;
+      background: linear-gradient(145deg, #f8e3b0 0%, #c89d47 36%, #594116 68%, #ebd094 100%);
+      box-shadow:
+        0 0 0 1px rgba(224, 193, 132, 0.2),
+        0 6px 24px rgba(212, 175, 55, 0.26);
+      flex-shrink: 0;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .brand-logo:hover {
+      transform: translateY(-1px);
+      box-shadow:
+        0 0 0 1px rgba(248, 227, 176, 0.36),
+        0 8px 28px rgba(212, 175, 55, 0.36);
+    }
+
+    .brand-logo-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: radial-gradient(circle at 50% 30%, #17140d 0%, #070709 75%);
+      border: 1px solid rgba(224, 193, 132, 0.26);
+      box-shadow: inset 0 1px 0 rgba(255, 236, 186, 0.22);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3px;
+    }
+
+    .brand-logo-inner img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+      display: block;
+    }
+
+    .brand-text-top {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 3px;
+    }
+
+    .brand-name {
+      font-family: var(--mono);
+      font-size: 13px;
+      letter-spacing: 2.2px;
+      text-transform: uppercase;
+      color: var(--gold);
+      font-weight: 700;
+    }
+
+    .sponsor-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: #f4e2ba;
+      background: var(--gold-soft);
+      border: 1px solid var(--gold-border);
+      padding: 3px 9px;
+      border-radius: 99px;
+      letter-spacing: 0.4px;
+    }
+
+    .brand-text h1 {
+      font-family: var(--mono);
+      font-size: 23px;
+      letter-spacing: 1px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .topbar-links {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-family: var(--mono);
+      font-size: 12.5px;
+    }
+
+    .nav-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 12.5px;
+      text-decoration: none;
+      transition: color 0.15s;
+    }
+
+    .nav-link:hover { color: var(--gold); }
+
+    .crew-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--surface);
+      border: 1px solid var(--gold-border);
+      color: var(--gold);
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .crew-btn:hover { background: var(--gold-soft); border-color: var(--gold); }
+    .crew-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); display: none; }
+    .crew-btn.logged-in .crew-dot { display: inline-block; }
+
+    .divider { color: var(--border); }
+
+    /* Page Header & Controls */
+    .header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .page-title { font-size: 25px; font-weight: 700; color: #fff; margin-bottom: 6px; }
+
+    .page-desc {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--muted);
+      max-width: 650px;
+    }
+
+    .controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+    .segmented {
+      display: inline-flex;
+      flex-wrap: wrap;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 3px;
+      gap: 4px;
+    }
+
+    .seg-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 12px;
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .seg-btn.active {
+      background: var(--gold-soft);
+      color: var(--gold);
+      border-color: var(--gold-border);
+    }
+
+    .btn-outline {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 12px;
+      padding: 8px 13px;
+      border-radius: 8px;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: border-color 0.15s, color 0.15s, background 0.15s;
+    }
+
+    .btn-outline:hover {
+      border-color: var(--gold-border);
+      color: var(--gold);
+      background: var(--surface-2);
+    }
+
+    .btn-mini {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 11px;
+      padding: 4px 9px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: color 0.15s, border-color 0.15s;
+    }
+
+    .btn-mini:hover { color: var(--gold); border-color: var(--gold-border); }
+
+    /* Announcement Banner */
+    .banner {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--gold);
+      border-radius: 10px;
+      padding: 13px 16px;
+      margin-bottom: 16px;
+      font-size: 13.5px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #e9e4d9;
+    }
+
+    .banner-tag {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--gold);
+      background: var(--gold-soft);
+      border: 1px solid var(--gold-border);
+      padding: 2px 7px;
+      border-radius: 4px;
+      flex-shrink: 0;
+    }
+
+    /* Summary Stat Cards */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+    }
+
+    .stat-label {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .stat-value {
+      font-family: var(--mono);
+      font-size: 25px;
+      font-weight: 700;
+      color: #fff;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-value.gold-val { color: var(--gold); }
+    .stat-sub { font-family: var(--mono); font-size: 11.5px; color: var(--muted); margin-top: 4px; }
+
+    /* Panels */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .panel-title { font-size: 15px; font-weight: 600; color: #fff; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .panel-hint { font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
+
+    .kickoff-pill {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      font-weight: 500;
+      color: var(--gold);
+      background: var(--gold-soft);
+      border: 1px solid var(--gold-border);
+      padding: 2px 8px;
+      border-radius: 99px;
+    }
+
+    .chart-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Chart Tags */
+    .trader-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .tag-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 10px;
+      border-radius: 7px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-family: var(--mono);
+      font-size: 12px;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s, opacity 0.15s;
+      user-select: none;
+    }
+
+    .tag-pill:hover {
+      border-color: var(--pill-color, var(--gold));
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .tag-pill.active {
+      border-color: var(--pill-color, var(--gold));
+      background: rgba(224, 193, 132, 0.12);
+      box-shadow: 0 0 0 1px var(--pill-color, var(--gold));
+    }
+
+    .tag-pill.dimmed { opacity: 0.34; }
+
+    .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+    .tag-eq { color: #eceae4; font-variant-numeric: tabular-nums; }
+
+    /* Chart Canvas Container */
+    .chart-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      min-height: 20px;
+      margin-bottom: 6px;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .chart-wrap {
+      width: 100%;
+      height: 315px;
+      position: relative;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    /* Logo TradingView: putih cerah tanpa bingkai/halo */
+    #chartContainer #tv-attr-logo,
+    #chartContainer a[href*="tradingview"] {
+      --fill: transparent !important;
+      --stroke: #ffffff !important;
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+      opacity: 0.92;
+      transition: opacity 0.15s;
+    }
+
+    #chartContainer #tv-attr-logo:hover,
+    #chartContainer a[href*="tradingview"]:hover {
+      opacity: 1;
+    }
+
+    #chartContainer #tv-attr-logo svg,
+    #chartContainer a[href*="tradingview"] svg {
+      filter: none !important;
+    }
+
+    #chartContainer #tv-attr-logo svg g > path:first-child:not(:only-child),
+    #chartContainer a[href*="tradingview"] svg g > path:first-child:not(:only-child),
+    #chartContainer #tv-attr-logo svg > path:first-of-type:not(:only-of-type) {
+      fill: transparent !important;
+      fill-opacity: 0 !important;
+      opacity: 0 !important;
+    }
+
+    #chartContainer #tv-attr-logo svg g > path:last-child,
+    #chartContainer a[href*="tradingview"] svg g > path:last-child,
+    #chartContainer #tv-attr-logo svg > path:last-of-type {
+      fill: #ffffff !important;
+      fill-opacity: 1 !important;
+    }
+
+    /* Tables */
+    .table-scroll { overflow-x: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--mono);
+      font-size: 13px;
+    }
+
+    th {
+      text-align: left;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    td {
+      padding: 13px 12px;
+      border-bottom: 1px solid var(--border-soft);
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+
+    tr:last-child td { border-bottom: none; }
+    tbody tr { transition: background 0.12s; }
+    tbody tr:hover { background: rgba(224, 193, 132, 0.04); }
+
+    tbody tr.review-row { opacity: 0.84; background: rgba(245, 158, 11, 0.03); }
+    tbody tr.review-row:hover { opacity: 1; background: rgba(245, 158, 11, 0.06); }
+
+    tbody tr.review-divider td {
+      padding: 8px 12px;
+      font-size: 10.5px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--amber);
+      background: rgba(245, 158, 11, 0.05);
+      border-top: 1px dashed rgba(245, 158, 11, 0.35);
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    tbody tr.dq-row { opacity: 0.62; background: rgba(248, 113, 113, 0.03); }
+    tbody tr.dq-row:hover { opacity: 0.85; background: rgba(248, 113, 113, 0.06); }
+
+    tbody tr.dq-divider td {
+      padding: 8px 12px;
+      font-size: 10.5px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--red);
+      background: rgba(248, 113, 113, 0.05);
+      border-top: 1px dashed rgba(248, 113, 113, 0.35);
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+    .rank-1 { color: var(--gold-strong); font-weight: 700; }
+    .rank-2 { color: var(--silver); font-weight: 700; }
+    .rank-3 { color: var(--bronze); font-weight: 700; }
+    .rank-rev { color: var(--amber); font-weight: 700; font-size: 11px; }
+    .rank-dq { color: var(--red); font-weight: 700; font-size: 11.5px; }
+
+    .delta-up { color: var(--green); font-size: 12px; }
+    .delta-down { color: var(--red); font-size: 12px; }
+    .delta-flat { color: var(--muted); }
+
+    .trader-cell { display: flex; align-items: center; gap: 10px; }
+
+    .avatar {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #08080a;
+      flex-shrink: 0;
+    }
+
+    .team-badge {
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 4px;
+      border: 1px solid currentColor;
+      opacity: 0.9;
+    }
+
+    .wallet-mini { font-size: 11px; color: var(--muted); margin-left: 4px; }
+
+    .vol-box { min-width: 175px; }
+    .vol-val { font-size: 12px; margin-bottom: 5px; color: #e9e4d9; }
+    .progress-track { width: 100%; height: 5px; background: #1b1a16; border-radius: 99px; overflow: hidden; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, #b8913b, #f3d59b); border-radius: 99px; }
+
+    .sub-ratio { display: block; font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    .status-pill {
+      display: inline-block;
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 99px;
+      background: rgba(52, 211, 153, 0.12);
+      color: var(--green);
+    }
+
+    .status-review {
+      display: inline-block;
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 99px;
+      background: rgba(245, 158, 11, 0.14);
+      color: var(--amber);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+
+    .status-dq {
+      display: inline-block;
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 99px;
+      background: rgba(248, 113, 113, 0.14);
+      color: var(--red);
+      border: 1px solid rgba(248, 113, 113, 0.35);
+    }
+
+    .warn-pill {
+      display: inline-block;
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: rgba(245, 158, 11, 0.14);
+      color: var(--amber);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      margin-left: 6px;
+    }
+
+    .default-pill {
+      display: inline-block;
+      font-size: 10px;
+      padding: 2px 7px;
+      border-radius: 99px;
+      background: var(--gold-soft);
+      color: var(--gold);
+      border: 1px solid var(--gold-border);
+      margin-left: 6px;
+    }
+
+    .roi-pos { color: var(--green); }
+    .roi-neg { color: var(--red); }
+
+    /* Footer */
+    .footer {
+      margin-top: 32px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .footer a { color: var(--gold); text-decoration: none; }
+    .footer a:hover { text-decoration: underline; }
+    .footer-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+    .sync-badge {
+      font-size: 10.5px;
+      padding: 2px 8px;
+      border-radius: 99px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    /* Modal Genesis Crew */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--gold-border);
+      border-radius: 14px;
+      width: 100%;
+      max-width: 880px;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 22px;
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .close-btn { background: none; border: none; color: var(--muted); font-size: 22px; cursor: pointer; }
+    .close-btn:hover { color: #fff; }
+
+    .crew-session-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 12px;
+      margin-bottom: 16px;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .crew-session-left {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .inline-select {
+      background: var(--bg);
+      border: 1px solid var(--gold-border);
+      color: var(--gold);
+      font-family: var(--mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 6px;
+    }
+
+    .tabs { display: flex; gap: 6px; margin-bottom: 18px; flex-wrap: wrap; }
+
+    .sub-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+
+    .sub-box-title {
+      font-family: var(--mono);
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--gold);
+      margin-bottom: 10px;
+    }
+
+    .inline-new-team {
+      display: none;
+      background: rgba(224, 193, 132, 0.06);
+      border: 1px dashed var(--gold-border);
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .inline-new-team.show { display: block; }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .form-grid-3 {
+      display: grid;
+      grid-template-columns: 1.5fr 0.7fr 1fr;
+      gap: 10px;
+    }
+
+    .field label { display: block; font-family: var(--mono); font-size: 11px; color: var(--muted); margin-bottom: 5px; }
+
+    .field input, .field select {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 10px;
+      border-radius: 7px;
+      font-family: var(--mono);
+      font-size: 12.5px;
+    }
+
+    .field input:focus, .field select:focus { outline: none; border-color: var(--gold); }
+
+    .field-note {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--text);
+      margin-bottom: 8px;
+      cursor: pointer;
+    }
+
+    .check-row input { width: auto; accent-color: var(--gold); }
+
+    .quick-presets { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 7px; }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #e5c687, #c59b3e);
+      color: #090806;
+      border: none;
+      font-family: var(--mono);
+      font-weight: 700;
+      font-size: 12.5px;
+      padding: 9px 16px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    .btn-primary:hover { filter: brightness(1.06); }
+    .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .btn-danger {
+      background: rgba(248, 113, 113, 0.12);
+      color: var(--red);
+      border: 1px solid rgba(248, 113, 113, 0.35);
+      font-family: var(--mono);
+      font-size: 12px;
+      padding: 6px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .btn-danger:disabled { opacity: 0.35; cursor: not-allowed; }
+
+    /* Kartu Peserta di Tab Update Equity & Audit */
+    .admin-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .admin-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .admin-card-fields {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr 0.65fr 1fr 1.15fr;
+      gap: 8px;
+    }
+
+    .mini-field label {
+      display: block;
+      font-family: var(--mono);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .mini-field input, .mini-field select {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 8px;
+      border-radius: 6px;
+      font-family: var(--mono);
+      font-size: 12px;
+    }
+
+    /* Baris Edit Tim */
+    .team-edit-row {
+      display: grid;
+      grid-template-columns: 1.4fr 0.65fr 0.95fr auto;
+      gap: 8px;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .team-edit-row:last-child { border-bottom: none; }
+
+    .team-edit-row input, .team-edit-row select {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 8px;
+      border-radius: 6px;
+      font-family: var(--mono);
+      font-size: 12px;
+    }
+
+    .manage-item-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 9px 0;
+      border-bottom: 1px solid var(--border-soft);
+      font-family: var(--mono);
+      font-size: 12px;
+    }
+
+    .manage-item-row:last-child { border-bottom: none; }
+
+    .login-error {
+      color: var(--red);
+      font-family: var(--mono);
+      font-size: 12px;
+      margin-top: 10px;
+      display: none;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #14130f;
+      border: 1px solid var(--gold);
+      color: #fff;
+      font-family: var(--mono);
+      font-size: 12.5px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      display: none;
+      z-index: 200;
+    }
+
+    .toast.show { display: block; }
+
+    @media (max-width: 760px) {
+      .stats-grid, .form-grid, .form-grid-3 { grid-template-columns: 1fr; }
+      .admin-card-fields { grid-template-columns: 1fr 1fr; }
+      .team-edit-row { grid-template-columns: 1fr 1fr; }
+      .brand-text h1 { font-size: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Peringatan Konfigurasi -->
+    <div class="config-alert" id="configAlert"></div>
+
+    <!-- Top Navbar -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo">
+          <div class="brand-logo-inner">
+            <img src="logo.png" alt="Garuda Chain ID Logo"
+                 onerror="this.style.display='none'; document.getElementById('brandLogoFallback').style.display='block';" />
+            <svg id="brandLogoFallback" style="display:none; width:30px; height:30px;" viewBox="0 0 64 64" fill="none">
+              <path d="M10 18L26 28V44L20 38V31L12 26L10 18Z" stroke="#E0C184" stroke-width="2.6" stroke-linejoin="round"/>
+              <path d="M54 18L38 28V44L44 38V31L52 26L54 18Z" stroke="#E0C184" stroke-width="2.6" stroke-linejoin="round"/>
+              <path d="M32 14L38 19H34L32 24L32 52L27 45V24L29 14H32Z" stroke="#E0C184" stroke-width="2.6" stroke-linejoin="round"/>
+            </svg>
+          </div>
+        </div>
+        <div class="brand-text">
+          <div class="brand-text-top">
+            <span class="brand-name">GARUDA CHAIN ID</span>
+            <span class="sponsor-chip">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="#E0C184">
+                <path d="M12 2L14.6 9.4L22 12L14.6 14.6L12 22L9.4 14.6L2 12L9.4 9.4L12 2Z"/>
+              </svg>
+              Supported by Aster
+            </span>
+          </div>
+          <h1>TRADING COMPETITION</h1>
+        </div>
+      </div>
+
+      <div class="topbar-links">
+        <a class="nav-link" href="https://instagram.com/garudachain.id" target="_blank" rel="noopener noreferrer">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="2" y="2" width="20" height="20" rx="5"></rect>
+            <circle cx="12" cy="12" r="4"></circle>
+            <circle cx="17.5" cy="6.5" r="1" fill="currentColor"></circle>
+          </svg>
+          @garudachain.id
+        </a>
+        <span class="divider">|</span>
+        <button class="crew-btn" id="openAdminBtn">
+          <span class="crew-dot"></span>
+          <span id="crewBtnLabel">Genesis Crew Login</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Page Title & Controls -->
+    <div class="header-row">
+      <div>
+        <h2 class="page-title">Competition Leaderboard</h2>
+        <p class="page-desc">
+          Ranked by Aster Testnet equity — wallet balance plus unrealised P&amp;L across active markets. Accounts marked Under Review or Disqualified are excluded from the chart and placed below active rankings.
+        </p>
+      </div>
+      <div class="controls">
+        <a class="btn-outline" id="allEntrantsLink" href="#leaderboard-table">All entrants</a>
+        <div class="segmented" id="roundSwitcher"></div>
+        <button class="btn-outline" id="fullscreenBtn">Full screen</button>
+      </div>
+    </div>
+
+    <!-- Announcement Banner -->
+    <div class="banner">
+      <span class="banner-tag">Notice</span>
+      <span id="announcementText">Memuat data kompetisi dari Supabase...</span>
+    </div>
+
+    <!-- Summary Cards -->
+    <section class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Entrants</div>
+        <div class="stat-value gold-val" id="entrantsCount">--</div>
+        <div class="stat-sub">Active verified traders</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Time Left</div>
+        <div class="stat-value" id="countdownText">--:--:--</div>
+        <div class="stat-sub" id="roundStatusSub">Connecting...</div>
+      </div>
+    </section>
+
+    <!-- Equity Top 10 Chart -->
+    <section class="panel">
+      <div class="panel-header">
+        <div class="panel-title">
+          <span>Equity &middot; top 10</span>
+          <span class="kickoff-pill" id="chartStartBadge" style="display:none;"></span>
+        </div>
+        <div class="chart-actions">
+          <span class="panel-hint">Klik tag untuk fokus (klik lagi untuk normal) &middot; Scroll untuk zoom</span>
+          <button class="btn-mini" id="resetZoomBtn">Reset Zoom</button>
+        </div>
+      </div>
+      <div class="trader-tags" id="chartTags"></div>
+      <div class="chart-meta">
+        <span id="crosshairReadout">Arahkan kursor ke grafik untuk melihat waktu &amp; nilai equity</span>
+        <span id="focusIndicator"></span>
+      </div>
+      <div class="chart-wrap" id="chartContainer"></div>
+    </section>
+
+    <!-- Teams Table -->
+    <section class="panel" id="teamsPanel">
+      <div class="panel-header">
+        <div class="panel-title">Teams <span id="teamsCountBadge" style="font-family:var(--mono);font-size:12px;color:var(--muted);font-weight:400;"></span></div>
+        <div class="panel-hint" id="teamVolLabel">Minimum volume: $25,000</div>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Team</th>
+              <th id="thMinVol">Volume (min $25,000)</th>
+              <th class="num">Equity</th>
+              <th class="num">Multiple</th>
+            </tr>
+          </thead>
+          <tbody id="teamsBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Individual Solo Traders Table -->
+    <section class="panel" id="leaderboard-table">
+      <div class="panel-header">
+        <div class="panel-title">Traders (Solo) <span id="tradersCountBadge" style="font-family:var(--mono);font-size:12px;color:var(--muted);font-weight:400;"></span></div>
+        <div class="panel-hint">Klik baris Top 10 untuk fokus di grafik</div>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>&plusmn;</th>
+              <th>Trader</th>
+              <th class="num">Equity</th>
+              <th class="num">ROI</th>
+              <th class="num">Open</th>
+              <th class="num">Status</th>
+            </tr>
+          </thead>
+          <tbody id="tradersBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <div>
+        <strong>Garuda Chain ID</strong> &middot; Padang Web3 Community &middot;
+        <a href="https://bit.ly/KomunitasGarudaChain" target="_blank" rel="noopener noreferrer">bit.ly/KomunitasGarudaChain</a>
+      </div>
+      <div class="footer-right">
+        <span class="sync-badge" id="syncStatusBadge">Menghubungkan...</span>
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="#E0C184">
+          <path d="M12 2L14.6 9.4L22 12L14.6 14.6L12 22L9.4 14.6L2 12L9.4 9.4L12 2Z"/>
+        </svg>
+        <span>Real-time data powered by <strong>Aster Testnet</strong></span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Genesis Crew Modal -->
+  <div class="modal-backdrop" id="adminModal">
+    <div class="modal">
+      <div class="modal-head">
+        <div>
+          <h3 style="font-family: var(--mono); font-size: 15px; color: var(--gold);">Genesis Crew Control Panel</h3>
+          <p style="font-family: var(--mono); font-size: 11px; color: var(--muted); margin-top: 2px;">
+            Terhubung ke Cloud Supabase &middot; Atur jadwal kick-off grafik, tim, peserta, &amp; ronde.
+          </p>
+        </div>
+        <button class="close-btn" id="closeAdminBtn">&times;</button>
+      </div>
+
+      <!-- Supabase Email + Password Login Gate -->
+      <div id="loginGate">
+        <p style="font-size: 13px; color: var(--muted); margin-bottom: 14px;">
+          Masuk menggunakan akun <strong>Genesis Crew</strong> yang terdaftar di Supabase Authentication.
+        </p>
+        <form id="crewLoginForm" style="max-width: 380px;">
+          <div class="field" style="margin-bottom: 11px;">
+            <label>Email Genesis Crew</label>
+            <input type="email" id="loginEmail" placeholder="crew@garudachain.id" required autocomplete="username" />
+          </div>
+          <div class="field" style="margin-bottom: 14px;">
+            <label>Password</label>
+            <input type="password" id="loginPassword" placeholder="••••••••" required autocomplete="current-password" />
+          </div>
+          <button type="submit" class="btn-primary" id="loginSubmitBtn">Masuk Panel Crew</button>
+          <div class="login-error" id="loginError"></div>
+        </form>
+      </div>
+
+      <!-- Admin Content -->
+      <div id="adminContent" style="display:none;">
+        <div class="crew-session-bar">
+          <div class="crew-session-left">
+            <span>Crew: <strong id="crewEmailText" style="color:var(--gold);">-</strong></span>
+            <span>|</span>
+            <label style="display:inline-flex;align-items:center;gap:6px;">
+              Ronde dikelola:
+              <select class="inline-select" id="modalRoundSelect"></select>
+            </label>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button class="btn-mini" id="refreshCloudBtn">Muat Ulang</button>
+            <button class="btn-danger" id="logoutBtn" style="padding:4px 10px; font-size:11px;">Logout Perangkat Ini</button>
+          </div>
+        </div>
+
+        <div class="tabs">
+          <button class="seg-btn active" data-tab="tabUpdate">Update Equity &amp; Audit</button>
+          <button class="seg-btn" data-tab="tabAdd">Tambah Peserta</button>
+          <button class="seg-btn" data-tab="tabTeams">Kelola Tim</button>
+          <button class="seg-btn" data-tab="tabRounds">Kelola Ronde</button>
+          <button class="seg-btn" data-tab="tabSettings">Pengaturan &amp; Backup</button>
+        </div>
+
+        <!-- Tab 1: Update Equity & Pindah Tim -->
+        <div id="tabUpdate" class="admin-tab">
+          <p style="font-size:12px; color:var(--muted); margin-bottom:12px;">
+            Ubah angka equity, pindah tim peserta, atau ganti status ke <strong>Under Review</strong> / <strong>Disqualified</strong>. Lonjakan equity lebih dari $900 dalam satu pembaruan otomatis memunculkan tanda <strong>Cek Faucet?</strong>.
+          </p>
+          <div id="adminTraderList"></div>
+        </div>
+
+        <!-- Tab 2: Add Trader -->
+        <div id="tabAdd" class="admin-tab" style="display:none;">
+          <form id="addTraderForm">
+            <div class="form-grid">
+              <div class="field">
+                <label>Handle / Username</label>
+                <input type="text" id="newHandle" placeholder="@nama_trader" required />
+              </div>
+              <div class="field">
+                <label>Wallet Address MetaMask (0x...)</label>
+                <input type="text" id="newWallet" placeholder="0x..." required />
+              </div>
+              <div class="field">
+                <label>Tim Peserta</label>
+                <select id="newTeam"></select>
+              </div>
+              <div class="field">
+                <label>Modal Awal 1x Faucet (USD)</label>
+                <input type="number" step="0.01" id="newInitial" value="1390" required />
+              </div>
+            </div>
+
+            <div class="inline-new-team" id="inlineNewTeamBox">
+              <div style="font-family:var(--mono);font-size:11.5px;color:var(--gold);margin-bottom:8px;font-weight:700;">
+                + Detail Tim Baru (otomatis dibuat sekaligus saat simpan peserta)
+              </div>
+              <div class="form-grid-3">
+                <div class="field">
+                  <label>Nama Tim Baru</label>
+                  <input type="text" id="inlineTeamName" placeholder="Contoh: Minang Bull" />
+                </div>
+                <div class="field">
+                  <label>Maks. Anggota</label>
+                  <input type="number" id="inlineTeamMax" value="4" min="1" max="50" />
+                </div>
+                <div class="field">
+                  <label>Warna Badge</label>
+                  <select id="inlineTeamColor"></select>
+                </div>
+              </div>
+            </div>
+
+            <button type="submit" class="btn-primary" id="addTraderSubmitBtn">+ Tambah Peserta ke Ronde Terpilih</button>
+          </form>
+        </div>
+
+        <!-- Tab 3: Kelola Tim -->
+        <div id="tabTeams" class="admin-tab" style="display:none;">
+          <div class="sub-box">
+            <div class="sub-box-title">+ Buat Tim Baru di <span id="teamsRoundName">-</span></div>
+            <form id="addTeamForm">
+              <div class="form-grid-3" style="margin-bottom:12px;">
+                <div class="field">
+                  <label>Nama Tim Baru</label>
+                  <input type="text" id="newTeamName" placeholder="Contoh: Garuda Padang" required />
+                </div>
+                <div class="field">
+                  <label>Maks. Anggota</label>
+                  <input type="number" id="newTeamMax" value="4" min="1" max="50" required />
+                </div>
+                <div class="field">
+                  <label>Warna Badge</label>
+                  <select id="newTeamColor"></select>
+                </div>
+              </div>
+              <button type="submit" class="btn-primary" id="addTeamSubmitBtn">+ Tambahkan Tim</button>
+            </form>
+          </div>
+
+          <div class="sub-box" style="margin-bottom:0;">
+            <div class="sub-box-title">Daftar Tim Aktif di Ronde Ini (<span id="teamsManageCount">0</span> Tim)</div>
+            <p style="font-size:11.5px; color:var(--muted); margin-bottom:10px;">
+              Ubah nama/warna/maks. anggota lalu klik <strong>Simpan</strong>, atau klik <strong>Hapus</strong> (peserta di dalam tim yang dihapus otomatis menjadi Solo).
+            </p>
+            <div id="teamsManageList"></div>
+          </div>
+        </div>
+
+        <!-- Tab 4: Kelola Ronde -->
+        <div id="tabRounds" class="admin-tab" style="display:none;">
+          <div class="sub-box">
+            <div class="sub-box-title">Daftar Ronde Saat Ini</div>
+            <p style="font-size:11.5px; color:var(--muted); margin-bottom:10px;">
+              Untuk mulai dari 1 ronde saja, hapus ronde tambahan sehingga hanya 1 tombol ronde yang tampil di web publik. Kapan pun perlu ronde baru, tambahkan dari form di bawah.
+            </p>
+            <div id="roundsListBox"></div>
+          </div>
+
+          <div class="sub-box" style="margin-bottom:0;">
+            <div class="sub-box-title">+ Tambah Ronde Baru (Maksimal 5 Ronde)</div>
+            <form id="addRoundForm">
+              <div class="form-grid">
+                <div class="field">
+                  <label>Nama Ronde</label>
+                  <input type="text" id="newRoundLabel" placeholder="Round 2" required />
+                </div>
+                <div class="field">
+                  <label>Durasi Awal Lomba</label>
+                  <select id="newRoundDuration">
+                    <option value="24">24 Jam (1 Hari)</option>
+                    <option value="72">3 Hari</option>
+                    <option value="168" selected>7 Hari (1 Minggu)</option>
+                    <option value="336">14 Hari (2 Minggu)</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Target Volume Min. Tim (USD)</label>
+                  <input type="number" id="newRoundMinVol" value="25000" required />
+                </div>
+                <div class="field">
+                  <label>Teks Pengumuman Ronde</label>
+                  <input type="text" id="newRoundAnnouncement" placeholder="Pengumuman untuk ronde baru..." />
+                </div>
+              </div>
+              <label class="check-row">
+                <input type="checkbox" id="copyTeamsCheck" checked />
+                Salin daftar tim dari ronde yang sedang dikelola
+              </label>
+              <label class="check-row" style="margin-bottom:12px;">
+                <input type="checkbox" id="makeDefaultRoundCheck" checked />
+                Jadikan langsung sebagai ronde default saat web dibuka publik
+              </label>
+              <button type="submit" class="btn-primary" id="addRoundSubmitBtn">+ Buat Ronde Baru</button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Tab 5: Settings & Backup -->
+        <div id="tabSettings" class="admin-tab" style="display:none;">
+          <div class="form-grid">
+            <div class="field" style="grid-column: 1 / -1;">
+              <label>Nama Ronde (Ronde Terpilih)</label>
+              <input type="text" id="setRoundLabel" />
+            </div>
+            <div class="field" style="grid-column: 1 / -1;">
+              <label>Teks Banner Pengumuman (Ronde Terpilih)</label>
+              <input type="text" id="setAnnouncement" />
+            </div>
+            <div class="field" style="grid-column: 1 / -1;">
+              <label>Waktu Mulai Grafik / Kick-Off Lomba (Ronde Terpilih)</label>
+              <input type="datetime-local" id="setStartTime" />
+              <div class="quick-presets">
+                <button type="button" class="btn-mini" data-start-preset="0">Mulai Sekarang (Kick-Off)</button>
+                <button type="button" class="btn-mini" data-start-preset="-12">12 Jam Lalu</button>
+                <button type="button" class="btn-mini" data-start-preset="-24">24 Jam Lalu</button>
+                <button type="button" class="btn-mini" data-start-preset="clear">Otomatis (Ikuti Data Terawal)</button>
+              </div>
+              <div class="field-note" id="startTimeSqlHint">
+                Semua garis Top 10 otomatis dimulai sejajar di waktu ini pada modal awal masing-masing (data tes sebelum kick-off tidak tampil di grafik).
+              </div>
+            </div>
+            <div class="field" style="grid-column: 1 / -1;">
+              <label>Batas Akhir Lomba (Ronde Terpilih)</label>
+              <input type="datetime-local" id="setEndTime" />
+              <div class="quick-presets">
+                <button type="button" class="btn-mini" data-preset-hours="24">+24 Jam</button>
+                <button type="button" class="btn-mini" data-preset-hours="72">+3 Hari</button>
+                <button type="button" class="btn-mini" data-preset-hours="168">+7 Hari</button>
+                <button type="button" class="btn-mini" data-preset-hours="-1">Akhiri Sekarang</button>
+              </div>
+            </div>
+            <div class="field">
+              <label>Target Volume Minimum Tim (USD)</label>
+              <input type="number" id="setMinVol" />
+            </div>
+            <div class="field">
+              <label>Format Lomba (Global)</label>
+              <select id="setFormat">
+                <option value="both">Teams + Solo (Seperti The Asterverse)</option>
+                <option value="solo">Solo Trader Saja</option>
+                <option value="teams">Teams Saja</option>
+              </select>
+            </div>
+            <div class="field" style="grid-column: 1 / -1;">
+              <label>Ronde Default Saat Web Dibuka Publik</label>
+              <select id="setDefaultRound"></select>
+            </div>
+          </div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:12px;">
+            <button class="btn-primary" id="saveSettingsBtn">Simpan Pengaturan ke Cloud</button>
+            <button class="btn-outline" id="exportJsonBtn">Export Backup JSON</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // =========================================================================
+    // KONFIGURASI SUPABASE — TEMPEL PUBLISHABLE KEY DARI NOTEPAD DI BARIS BAWAH
+    // =========================================================================
+    const SUPABASE_URL = "https://ddsrotfugraikjxkzmbi.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_-xuourxcMFsT2KmAXn9r6g_8HCXUGP7";
+    // =========================================================================
+
+    const MAX_ROUNDS = 5;
+    const NEW_TEAM_SENTINEL = "__NEW_TEAM__";
+
+    const PALETTE = [
+      "#e0c184", "#38bdf8", "#facc15", "#c084fc", "#f472b6",
+      "#4ade80", "#fb923c", "#e2e8f0", "#60a5fa", "#2dd4bf",
+      "#a3e635", "#f87171"
+    ];
+
+    const TEAM_COLORS = [
+      { value: "#e0c184", label: "Champagne Gold" },
+      { value: "#38bdf8", label: "Sky Blue" },
+      { value: "#c084fc", label: "Violet" },
+      { value: "#34d399", label: "Emerald" },
+      { value: "#fb923c", label: "Amber Orange" },
+      { value: "#f472b6", label: "Rose Pink" },
+      { value: "#facc15", label: "Bright Yellow" },
+      { value: "#2dd4bf", label: "Teal Cyan" },
+      { value: "#f87171", label: "Coral Red" },
+      { value: "#cbd5e1", label: "Silver Slate" }
+    ];
+
+    let sb = null;
+    let currentUser = null;
+    let realtimeChannel = null;
+    let realtimeTimer = null;
+    let hasInitializedRound = false;
+    let hasStartTimeColumn = false;
+
+    let state = {
+      activeRound: null,
+      defaultRound: "round1",
+      competitionFormat: "both",
+      roundOrder: [],
+      rounds: {}
+    };
+
+    let lockedTraderId = null;
+    let tvChart = null;
+    let tvResizeObserver = null;
+    let seriesMap = new Map();
+
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (m) => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[m]));
+
+    const fmtUsd = (n) => "$" + Number(n || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const shortWallet = (w) => w && w.length > 10 ? `${w.slice(0, 6)}...${w.slice(-4)}` : (w || "-");
+
+    function buildColorOptionsHtml(selectedHex) {
+      const hasPreset = TEAM_COLORS.some((c) => c.value.toLowerCase() === String(selectedHex || "").toLowerCase());
+      const list = hasPreset || !selectedHex
+        ? TEAM_COLORS
+        : [{ value: selectedHex, label: selectedHex }, ...TEAM_COLORS];
+      return list.map((c) =>
+        `<option value="${esc(c.value)}" ${String(c.value).toLowerCase() === String(selectedHex || "").toLowerCase() ? "selected" : ""}>${esc(c.label)}</option>`
+      ).join("");
+    }
+
+    function hexToRgba(hex, alpha) {
+      const clean = (hex || "#e0c184").replace("#", "");
+      const full = clean.length === 3 ? clean.split("").map((c) => c + c).join("") : clean;
+      const num = parseInt(full, 16);
+      return `rgba(${(num >> 16) & 255}, ${(num >> 8) & 255}, ${num & 255}, ${alpha})`;
+    }
+
+    function formatUnixTime(unixSec) {
+      const d = new Date(unixSec * 1000);
+      const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+      const day = String(d.getDate()).padStart(2, "0");
+      const mon = months[d.getMonth()];
+      const yr = String(d.getFullYear()).slice(-2);
+      const hh = String(d.getHours()).padStart(2, "0");
+      const mm = String(d.getMinutes()).padStart(2, "0");
+      return `${day} ${mon} '${yr} ${hh}:${mm}`;
+    }
+
+    function toDatetimeLocalValue(isoOrDate) {
+      const dt = new Date(isoOrDate);
+      return new Date(dt.getTime() - dt.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+    }
+
+    function getRawSortedHistory(trader) {
+      const raw = (trader.history && trader.history.length) ? trader.history : [];
+      const map = new Map();
+      raw.forEach((p) => {
+        const t = Math.floor(Number(p.time));
+        const v = Number(p.value);
+        if (!isNaN(t) && !isNaN(v)) map.set(t, v);
+      });
+      return Array.from(map.entries())
+        .sort((a, b) => a[0] - b[0])
+        .map(([time, value]) => ({ time, value }));
+    }
+
+    // Menyelaraskan seluruh garis Top 10 agar mulai di titik waktu start yang persis sama
+    function computeChartWindow(round, top10) {
+      const nowSec = Math.floor(Date.now() / 1000);
+      const explicitStart = round && round.startTime ? Math.floor(new Date(round.startTime).getTime() / 1000) : null;
+
+      let earliestSnap = Infinity;
+      let latestSnap = 0;
+
+      top10.forEach((t) => {
+        const h = getRawSortedHistory(t);
+        if (h.length) {
+          if (h[0].time < earliestSnap) earliestSnap = h[0].time;
+          if (h[h.length - 1].time > latestSnap) latestSnap = h[h.length - 1].time;
+        }
+      });
+
+      if (!isFinite(earliestSnap)) earliestSnap = nowSec - 3600;
+      if (!latestSnap) latestSnap = nowSec;
+
+      // Jika jadwal kick-off di masa depan, tampilkan rentang 1 jam terakhir sebagai pratinjau modal awal
+      const isUpcoming = explicitStart !== null && !isNaN(explicitStart) && explicitStart > nowSec;
+      let startSec = (explicitStart !== null && !isNaN(explicitStart) && !isUpcoming)
+        ? explicitStart
+        : earliestSnap;
+
+      let endSec = Math.max(latestSnap, startSec + 60);
+      if (isUpcoming) {
+        startSec = nowSec - 3600;
+        endSec = nowSec;
+      }
+
+      return { startSec, endSec, explicitStart, isUpcoming };
+    }
+
+    function buildAlignedChartSeries(trader, startSec, endSec, isUpcoming) {
+      const initVal = Number(trader.initialEquity || trader.equity || 1390);
+      const currVal = Number(trader.equity || initVal);
+
+      if (isUpcoming) {
+        return [
+          { time: startSec, value: currVal },
+          { time: endSec, value: currVal }
+        ];
+      }
+
+      const raw = getRawSortedHistory(trader);
+      const before = raw.filter((p) => p.time < startSec);
+      const atOrAfter = raw.filter((p) => p.time >= startSec);
+
+      // Nilai jangkar tepat di titik startSec (kick-off)
+      const anchorVal = before.length ? before[before.length - 1].value : initVal;
+
+      const map = new Map();
+      map.set(startSec, anchorVal);
+      atOrAfter.forEach((p) => map.set(p.time, p.value));
+
+      const sorted = Array.from(map.entries())
+        .sort((a, b) => a[0] - b[0])
+        .map(([time, value]) => ({ time, value }));
+
+      // Perpanjang garis datar ke kanan sampai waktu terbaru agar semua peserta sejajar di sisi kanan
+      const lastPoint = sorted[sorted.length - 1];
+      if (lastPoint.time < endSec) {
+        sorted.push({ time: endSec, value: currVal });
+      } else if (sorted.length === 1) {
+        sorted.push({ time: lastPoint.time + 60, value: currVal });
+      }
+
+      return sorted;
+    }
+
+    function hasSuspiciousJump(trader) {
+      const h = getRawSortedHistory(trader);
+      if (h.length < 2) return false;
+      const last = Number(h[h.length - 1].value);
+      const prev = Number(h[h.length - 2].value);
+      return (last - prev) >= 900;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove("show"), 2800);
+    }
+
+    function showConfigAlert(htmlMsg) {
+      const el = document.getElementById("configAlert");
+      if (!htmlMsg) {
+        el.classList.remove("show");
+        el.innerHTML = "";
+        return;
+      }
+      el.innerHTML = htmlMsg;
+      el.classList.add("show");
+    }
+
+    function setSyncBadge(text, colorVar) {
+      const badge = document.getElementById("syncStatusBadge");
+      if (!badge) return;
+      badge.textContent = text;
+      badge.style.color = colorVar || "var(--muted)";
+    }
+
+    function getRound() {
+      return state.rounds[state.activeRound] || null;
+    }
+
+    function getOrderedRounds() {
+      return state.roundOrder.map((id) => state.rounds[id]).filter(Boolean);
+    }
+
+    function getByStatusSorted(round, status) {
+      if (!round) return [];
+      return round.traders
+        .filter((t) => t.status === status)
+        .sort((a, b) => b.equity - a.equity);
+    }
+
+    // =========================================================================
+    // KONEKSI & MUAT DATA SUPABASE
+    // =========================================================================
+    function initSupabase() {
+      if (!SUPABASE_KEY || SUPABASE_KEY.includes("TEMPEL_")) {
+        showConfigAlert(
+          "<strong>Langkah terakhir:</strong> Buka <code>index.html</code> di VS Code, cari baris <code>const SUPABASE_KEY</code>, lalu tempel kunci <code>sb_publishable_...</code> dari Notepad di dalam tanda kutip. Simpan lalu refresh halaman ini."
+        );
+        setSyncBadge("Belum dikonfigurasi", "var(--amber)");
+        document.getElementById("announcementText").textContent = "Menunggu konfigurasi SUPABASE_KEY di file index.html.";
+        return false;
+      }
+
+      if (typeof window.supabase === "undefined") {
+        showConfigAlert("Gagal memuat library Supabase. Pastikan laptop terhubung ke internet lalu refresh halaman.");
+        setSyncBadge("Offline", "var(--red)");
+        return false;
+      }
+
+      sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+      return true;
+    }
+
+    async function loadFromSupabase({ refreshAdmin = true } = {}) {
+      if (!sb) return;
+      try {
+        const [settingsRes, roundsRes, teamsRes, tradersRes, snapRes] = await Promise.all([
+          sb.from("app_settings").select("*").eq("id", "main").maybeSingle(),
+          sb.from("rounds").select("*").order("created_at", { ascending: true }),
+          sb.from("teams").select("*").order("name", { ascending: true }),
+          sb.from("traders").select("*"),
+          sb.from("equity_snapshots").select("trader_id, recorded_at, equity").order("recorded_at", { ascending: false }).limit(1500)
+        ]);
+
+        const err = settingsRes.error || roundsRes.error || teamsRes.error || tradersRes.error || snapRes.error;
+        if (err) throw err;
+
+        if (roundsRes.data && roundsRes.data.length) {
+          hasStartTimeColumn = Object.prototype.hasOwnProperty.call(roundsRes.data[0], "start_time");
+        }
+
+        const snapshotsByTrader = {};
+        (snapRes.data || []).reverse().forEach((s) => {
+          if (!snapshotsByTrader[s.trader_id]) snapshotsByTrader[s.trader_id] = [];
+          snapshotsByTrader[s.trader_id].push({
+            time: Math.floor(new Date(s.recorded_at).getTime() / 1000),
+            value: Number(s.equity)
+          });
+        });
+
+        const teamsByRound = {};
+        (teamsRes.data || []).forEach((tm) => {
+          if (!teamsByRound[tm.round_id]) teamsByRound[tm.round_id] = [];
+          teamsByRound[tm.round_id].push({
+            id: tm.id,
+            name: tm.name,
+            color: tm.color || "#e0c184",
+            maxMembers: Number(tm.max_members || 4)
+          });
+        });
+
+        const tradersByRound = {};
+        (tradersRes.data || []).forEach((tr) => {
+          if (!tradersByRound[tr.round_id]) tradersByRound[tr.round_id] = [];
+          tradersByRound[tr.round_id].push({
+            id: tr.id,
+            handle: tr.handle,
+            wallet: tr.wallet,
+            teamId: tr.team_id || "",
+            initialEquity: Number(tr.initial_equity || 1390),
+            equity: Number(tr.equity || 0),
+            prevRank: Number(tr.prev_rank || 1),
+            volume: Number(tr.volume || 0),
+            openPositions: Number(tr.open_positions || 0),
+            status: tr.status || "Active",
+            color: tr.color || "#e0c184",
+            history: snapshotsByTrader[tr.id] || []
+          });
+        });
+
+        const sortedRounds = (roundsRes.data || []).slice().sort((a, b) => {
+          const ta = new Date(a.created_at || 0).getTime();
+          const tb = new Date(b.created_at || 0).getTime();
+          if (Math.abs(ta - tb) > 2000) return ta - tb;
+          return String(a.label || a.id).localeCompare(String(b.label || b.id), undefined, { numeric: true });
+        });
+
+        const roundsObj = {};
+        const order = [];
+        sortedRounds.forEach((r) => {
+          order.push(r.id);
+          roundsObj[r.id] = {
+            id: r.id,
+            label: r.label,
+            announcement: r.announcement || "",
+            startTime: r.start_time || null,
+            endTime: r.end_time,
+            minTeamVolume: Number(r.min_team_volume || 25000),
+            teams: teamsByRound[r.id] || [],
+            traders: tradersByRound[r.id] || []
+          };
+        });
+
+        const settings = settingsRes.data || { active_round_id: order[0] || "round1", competition_format: "both" };
+        state.rounds = roundsObj;
+        state.roundOrder = order;
+        state.defaultRound = roundsObj[settings.active_round_id] ? settings.active_round_id : (order[0] || null);
+        state.competitionFormat = settings.competition_format || "both";
+
+        if (!hasInitializedRound || !state.rounds[state.activeRound]) {
+          state.activeRound = state.defaultRound || order[0] || null;
+          hasInitializedRound = true;
+        }
+
+        showConfigAlert("");
+        renderAll({ refreshAdmin });
+      } catch (e) {
+        console.error("Supabase load error:", e);
+        showConfigAlert(`<strong>Gagal memuat data Supabase:</strong> ${esc(e.message || e)}. Pastikan <code>SUPABASE_KEY</code> benar dan skrip SQL sudah dijalankan.`);
+        setSyncBadge("Koneksi bermasalah", "var(--red)");
+      }
+    }
+
+    function subscribeRealtime() {
+      if (!sb || realtimeChannel) return;
+      realtimeChannel = sb
+        .channel("garudachain-leaderboard-live")
+        .on("postgres_changes", { event: "*", schema: "public" }, () => {
+          clearTimeout(realtimeTimer);
+          realtimeTimer = setTimeout(() => {
+            const modalOpen = document.getElementById("adminModal").classList.contains("open");
+            loadFromSupabase({ refreshAdmin: !modalOpen });
+          }, 350);
+        })
+        .subscribe((status) => {
+          if (status === "SUBSCRIBED") {
+            setSyncBadge("Live · Cloud Sync", "var(--green)");
+          } else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
+            setSyncBadge("Sync tertunda", "var(--amber)");
+          }
+        });
+    }
+
+    function updateAuthUI() {
+      const btn = document.getElementById("openAdminBtn");
+      const label = document.getElementById("crewBtnLabel");
+      const loginGate = document.getElementById("loginGate");
+      const adminContent = document.getElementById("adminContent");
+      const emailText = document.getElementById("crewEmailText");
+
+      if (currentUser) {
+        btn.classList.add("logged-in");
+        label.textContent = "Genesis Crew Panel";
+        loginGate.style.display = "none";
+        adminContent.style.display = "block";
+        emailText.textContent = currentUser.email || "Genesis Crew";
+        renderAdminPanel();
+      } else {
+        btn.classList.remove("logged-in");
+        label.textContent = "Genesis Crew Login";
+        loginGate.style.display = "block";
+        adminContent.style.display = "none";
+        emailText.textContent = "-";
+      }
+    }
+
+    // =========================================================================
+    // RENDER UI PUBLIK
+    // =========================================================================
+    function renderRoundSwitcher() {
+      const wrap = document.getElementById("roundSwitcher");
+      const list = getOrderedRounds();
+      wrap.innerHTML = list.map((r) => `
+        <button class="seg-btn ${r.id === state.activeRound ? "active" : ""}" data-round="${esc(r.id)}">${esc(r.label)}</button>
+      `).join("");
+
+      wrap.querySelectorAll("button").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.activeRound = btn.dataset.round;
+          lockedTraderId = null;
+          renderAll({ refreshAdmin: true });
+        });
+      });
+    }
+
+    function updateCountdown() {
+      const round = getRound();
+      const valEl = document.getElementById("countdownText");
+      const subEl = document.getElementById("roundStatusSub");
+
+      if (!round || !round.endTime) {
+        valEl.textContent = "--:--:--";
+        subEl.textContent = "Menunggu data";
+        return;
+      }
+
+      const now = Date.now();
+      const startMs = round.startTime ? new Date(round.startTime).getTime() : null;
+      const endMs = new Date(round.endTime).getTime();
+
+      if (startMs && !isNaN(startMs) && startMs > now) {
+        const diffStart = startMs - now;
+        const d = Math.floor(diffStart / 86400000);
+        const h = Math.floor((diffStart % 86400000) / 3600000);
+        const m = Math.floor((diffStart % 3600000) / 60000);
+        const s = Math.floor((diffStart % 60000) / 1000);
+        const pad = (x) => String(x).padStart(2, "0");
+        valEl.textContent = `${d}d ${pad(h)}:${pad(m)}:${pad(s)}`;
+        subEl.textContent = "Menuju Kick-Off";
+        return;
+      }
+
+      const diff = endMs - now;
+      if (isNaN(diff) || diff <= 0) {
+        valEl.textContent = "Ended";
+        subEl.textContent = "Final standings";
+        return;
+      }
+
+      const d = Math.floor(diff / 86400000);
+      const h = Math.floor((diff % 86400000) / 3600000);
+      const m = Math.floor((diff % 3600000) / 60000);
+      const s = Math.floor((diff % 60000) / 1000);
+      const pad = (x) => String(x).padStart(2, "0");
+      valEl.textContent = `${d}d ${pad(h)}:${pad(m)}:${pad(s)}`;
+      subEl.textContent = "Live competition";
+    }
+
+    function applyChartFocus() {
+      const tags = document.querySelectorAll("#chartTags .tag-pill");
+      tags.forEach((pill) => {
+        const id = pill.dataset.id;
+        const isActive = lockedTraderId === id;
+        const isDim = lockedTraderId !== null && lockedTraderId !== id;
+        pill.classList.toggle("active", isActive);
+        pill.classList.toggle("dimmed", isDim);
+      });
+
+      const indicator = document.getElementById("focusIndicator");
+      if (lockedTraderId && seriesMap.has(lockedTraderId)) {
+        const focusedTrader = seriesMap.get(lockedTraderId).trader;
+        indicator.innerHTML = `Fokus: <strong style="color:${esc(focusedTrader.color)}">${esc(focusedTrader.handle)}</strong> (klik lagi tag-nya untuk kembali normal)`;
+      } else {
+        indicator.textContent = "";
+      }
+
+      if (tvChart && seriesMap.size) {
+        seriesMap.forEach(({ series, trader }, id) => {
+          const isFocused = lockedTraderId === id;
+          const isDimmed = lockedTraderId !== null && !isFocused;
+          series.applyOptions({
+            color: isDimmed ? hexToRgba(trader.color, 0.14) : trader.color,
+            lineWidth: isFocused ? 3 : (isDimmed ? 1 : 2),
+            lastValueVisible: !isDimmed,
+            crosshairMarkerVisible: !isDimmed,
+          });
+        });
+      }
+    }
+
+    function toggleTraderFocus(id) {
+      lockedTraderId = (lockedTraderId === id) ? null : id;
+      applyChartFocus();
+    }
+
+    function renderTags(top10) {
+      const tagsEl = document.getElementById("chartTags");
+      tagsEl.innerHTML = top10.map((t) => `
+        <div class="tag-pill" style="--pill-color:${esc(t.color)}" data-id="${esc(t.id)}" title="Klik untuk fokus / klik lagi untuk normal">
+          <span class="dot" style="background:${esc(t.color)}"></span>
+          <span style="color:${esc(t.color)}">${esc(t.handle.replace(/^@/, ""))}</span>
+          <span class="tag-eq">${fmtUsd(t.equity)}</span>
+        </div>
+      `).join("");
+
+      tagsEl.querySelectorAll(".tag-pill").forEach((pill) => {
+        pill.addEventListener("click", () => toggleTraderFocus(pill.dataset.id));
+      });
+    }
+
+    function destroyChart() {
+      if (tvResizeObserver) {
+        tvResizeObserver.disconnect();
+        tvResizeObserver = null;
+      }
+      if (tvChart) {
+        tvChart.remove();
+        tvChart = null;
+      }
+      seriesMap.clear();
+    }
+
+    function renderChart(round, top10) {
+      if (lockedTraderId && !top10.some((t) => t.id === lockedTraderId)) {
+        lockedTraderId = null;
+      }
+
+      renderTags(top10);
+      destroyChart();
+
+      const startBadge = document.getElementById("chartStartBadge");
+      const chartEl = document.getElementById("chartContainer");
+      chartEl.innerHTML = "";
+
+      if (!top10.length) {
+        startBadge.style.display = "none";
+        chartEl.innerHTML = `<div style="display:flex;align-items:center;justify-content:center;height:100%;color:var(--muted);font-family:var(--mono);font-size:13px;">Belum ada trader aktif di ronde ini.</div>`;
+        return;
+      }
+
+      const { startSec, endSec, explicitStart, isUpcoming } = computeChartWindow(round, top10);
+      if (explicitStart) {
+        startBadge.style.display = "inline-block";
+        startBadge.textContent = isUpcoming
+          ? `Kick-off: ${formatUnixTime(explicitStart)}`
+          : `Start: ${formatUnixTime(explicitStart)}`;
+      } else {
+        startBadge.style.display = "none";
+      }
+
+      if (typeof window.LightweightCharts === "undefined") {
+        chartEl.innerHTML = `<div style="display:flex;align-items:center;justify-content:center;height:100%;color:var(--muted);font-family:var(--mono);font-size:13px;">Grafik membutuhkan koneksi internet untuk memuat TradingView Lightweight Charts.</div>`;
+        return;
+      }
+
+      tvChart = window.LightweightCharts.createChart(chartEl, {
+        width: chartEl.clientWidth || 960,
+        height: 315,
+        layout: {
+          background: { type: "solid", color: "#0c0d11" },
+          textColor: "#8e8a80",
+          fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
+          fontSize: 11,
+        },
+        grid: {
+          vertLines: { color: "#151410" },
+          horzLines: { color: "#1c1a14" },
+        },
+        crosshair: {
+          mode: window.LightweightCharts.CrosshairMode.Normal,
+          vertLine: { color: "rgba(224, 193, 132, 0.35)", width: 1, style: 2, labelBackgroundColor: "#232018" },
+          horzLine: { color: "rgba(224, 193, 132, 0.35)", width: 1, style: 2, labelBackgroundColor: "#232018" },
+        },
+        rightPriceScale: {
+          borderColor: "#232018",
+          scaleMargins: { top: 0.1, bottom: 0.1 },
+        },
+        timeScale: {
+          borderColor: "#232018",
+          timeVisible: true,
+          secondsVisible: false,
+          rightOffset: 2,
+        },
+        localization: {
+          priceFormatter: (p) => fmtUsd(p),
+          timeFormatter: (t) => formatUnixTime(t),
+        },
+        handleScroll: { mouseWheel: true, pressedMouseMove: true, horzTouchDrag: true, vertTouchDrag: false },
+        handleScale: { axisPressedMouseMove: true, mouseWheel: true, pinch: true },
+      });
+
+      top10.forEach((t) => {
+        const series = tvChart.addLineSeries({
+          color: t.color,
+          lineWidth: 2,
+          priceLineVisible: false,
+          lastValueVisible: true,
+          crosshairMarkerVisible: true,
+          crosshairMarkerRadius: 4,
+        });
+        series.setData(buildAlignedChartSeries(t, startSec, endSec, isUpcoming));
+        seriesMap.set(t.id, { series, trader: t });
+      });
+
+      tvChart.timeScale().fitContent();
+
+      const readoutEl = document.getElementById("crosshairReadout");
+      const defaultReadout = isUpcoming
+        ? `Menunggu jadwal kick-off (${formatUnixTime(explicitStart)}) — seluruh peserta sejajar di modal awal`
+        : "Arahkan kursor ke grafik untuk melihat waktu & nilai equity";
+      readoutEl.textContent = defaultReadout;
+
+      tvChart.subscribeCrosshairMove((param) => {
+        if (!param || !param.time || !param.seriesData || !param.seriesData.size) {
+          readoutEl.textContent = defaultReadout;
+          return;
+        }
+        const timeStr = formatUnixTime(param.time);
+        if (lockedTraderId && seriesMap.has(lockedTraderId)) {
+          const { series, trader } = seriesMap.get(lockedTraderId);
+          const pt = param.seriesData.get(series);
+          const valStr = pt ? fmtUsd(pt.value) : "-";
+          readoutEl.innerHTML = `<span style="color:var(--gold)">${esc(timeStr)}</span> &middot; <span style="color:${esc(trader.color)}">${esc(trader.handle)}</span>: <strong style="color:#fff">${valStr}</strong>`;
+        } else {
+          const entries = [];
+          seriesMap.forEach(({ series, trader }) => {
+            const pt = param.seriesData.get(series);
+            if (pt && typeof pt.value === "number") {
+              entries.push({ handle: trader.handle, color: trader.color, value: pt.value });
+            }
+          });
+          entries.sort((a, b) => b.value - a.value);
+          const topSummary = entries.slice(0, 3)
+            .map((e) => `<span style="color:${esc(e.color)}">${esc(e.handle.replace(/^@/, ""))}</span> ${fmtUsd(e.value)}`)
+            .join(" &middot; ");
+          readoutEl.innerHTML = `<span style="color:var(--gold)">${esc(timeStr)}</span> &middot; ${topSummary}`;
+        }
+      });
+
+      tvResizeObserver = new ResizeObserver((entries) => {
+        if (!tvChart || !entries.length) return;
+        const { width } = entries[0].contentRect;
+        if (width > 0) tvChart.applyOptions({ width });
+      });
+      tvResizeObserver.observe(chartEl);
+
+      applyChartFocus();
+    }
+
+    function renderTeams(round, activeTraders) {
+      const showTeams = state.competitionFormat === "both" || state.competitionFormat === "teams";
+      const panel = document.getElementById("teamsPanel");
+      panel.style.display = showTeams ? "block" : "none";
+      if (!showTeams || !round) return;
+
+      document.getElementById("teamsCountBadge").textContent = `(${round.teams.length})`;
+      document.getElementById("teamVolLabel").textContent = `Minimum volume: ${fmtUsd(round.minTeamVolume)}`;
+      document.getElementById("thMinVol").textContent = `Volume (min ${fmtUsd(round.minTeamVolume)})`;
+
+      const tbody = document.getElementById("teamsBody");
+      if (!round.teams.length) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:18px;">Belum ada tim terdaftar di ronde ini. Tambahkan lewat Genesis Crew Panel &rarr; Kelola Tim.</td></tr>`;
+        return;
+      }
+
+      const stats = round.teams.map((team) => {
+        const members = activeTraders.filter((t) => t.teamId === team.id);
+        const totalVol = members.reduce((acc, m) => acc + Number(m.volume || 0), 0);
+        const totalEq = members.reduce((acc, m) => acc + Number(m.equity || 0), 0);
+        const totalInit = members.reduce((acc, m) => acc + Number(m.initialEquity || 0), 0);
+        const multiple = totalInit > 0 ? totalEq / totalInit : 0;
+        return { team, members, totalVol, totalEq, multiple };
+      }).sort((a, b) => b.totalEq - a.totalEq || a.team.name.localeCompare(b.team.name));
+
+      tbody.innerHTML = stats.map((row, idx) => {
+        const rank = idx + 1;
+        const rankCls = rank <= 3 ? `rank-${rank}` : "";
+        const pct = Math.min(100, (row.totalVol / Math.max(1, round.minTeamVolume)) * 100);
+        const avatars = row.members.slice(0, 5).map((m) =>
+          `<span class="avatar" style="background:${esc(m.color)};margin-left:-6px;border:2px solid var(--surface);">${esc(m.handle.replace(/^@/, "").slice(0, 2).toUpperCase())}</span>`
+        ).join("");
+        const extraAvatars = row.members.length > 5
+          ? `<span class="avatar" style="background:#1b1a16;color:var(--gold);margin-left:-6px;border:2px solid var(--surface);font-size:9.5px;">+${row.members.length - 5}</span>`
+          : "";
+
+        return `
+          <tr>
+            <td class="${rankCls}">${rank}</td>
+            <td>
+              <div style="display:flex;align-items:center;gap:12px;">
+                <span style="color:${esc(row.team.color)};font-weight:700;">${esc(row.team.name)}</span>
+                <span style="display:inline-flex;padding-left:6px;">${avatars}${extraAvatars}</span>
+              </div>
+            </td>
+            <td class="vol-box">
+              <div class="vol-val">${fmtUsd(row.totalVol)}</div>
+              <div class="progress-track"><div class="progress-fill" style="width:${pct.toFixed(1)}%"></div></div>
+            </td>
+            <td class="num">
+              <div style="font-weight:700;color:#fff;">${fmtUsd(row.totalEq)}</div>
+              <span class="sub-ratio">${row.members.length}/${row.team.maxMembers}</span>
+            </td>
+            <td class="num" style="font-weight:700;color:${row.multiple >= 1 ? "var(--gold)" : "var(--text)"};">
+              ${row.multiple.toFixed(2)}&times;
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function renderTradersTable(round, activeTraders, reviewTraders, dqTraders, top10) {
+      const showSolo = state.competitionFormat === "both" || state.competitionFormat === "solo";
+      const soloPanel = document.getElementById("leaderboard-table");
+      soloPanel.style.display = showSolo ? "block" : "none";
+
+      const allEntrantsLink = document.getElementById("allEntrantsLink");
+      allEntrantsLink.setAttribute("href", showSolo ? "#leaderboard-table" : "#teamsPanel");
+      if (!showSolo || !round) return;
+
+      document.getElementById("tradersCountBadge").textContent = `(${round.traders.length})`;
+
+      const teamMap = Object.fromEntries(round.teams.map((t) => [t.id, t]));
+      const tbody = document.getElementById("tradersBody");
+
+      if (!activeTraders.length && !reviewTraders.length && !dqTraders.length) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:18px;">Belum ada peserta di ronde ini. Tambahkan lewat Genesis Crew Panel &rarr; Tambah Peserta.</td></tr>`;
+        return;
+      }
+
+      const activeRows = activeTraders.map((t, idx) => {
+        const rank = idx + 1;
+        const rankCls = rank <= 3 ? `rank-${rank}` : "";
+        const diff = (t.prevRank || rank) - rank;
+        let deltaHtml = `<span class="delta-flat">&ndash;</span>`;
+        if (diff > 0) deltaHtml = `<span class="delta-up">&#9650; ${diff}</span>`;
+        if (diff < 0) deltaHtml = `<span class="delta-down">&#9660; ${Math.abs(diff)}</span>`;
+
+        const roi = t.initialEquity > 0 ? ((t.equity - t.initialEquity) / t.initialEquity) * 100 : 0;
+        const roiCls = roi >= 0 ? "roi-pos" : "roi-neg";
+        const team = teamMap[t.teamId];
+        const initials = t.handle.replace(/^@/, "").slice(0, 2).toUpperCase();
+        const inTop10 = top10.some((x) => x.id === t.id);
+
+        return `
+          <tr data-trader-id="${esc(t.id)}" style="${inTop10 ? "cursor:pointer;" : ""}" title="${inTop10 ? "Klik untuk fokus di grafik" : ""}">
+            <td class="${rankCls}">${rank}</td>
+            <td>${deltaHtml}</td>
+            <td>
+              <div class="trader-cell">
+                <span class="dot" style="background:${esc(t.color)}"></span>
+                <span class="avatar" style="background:${esc(t.color)}">${esc(initials)}</span>
+                <span style="font-weight:600;color:#fff;">${esc(t.handle)}</span>
+                ${team ? `<span class="team-badge" style="color:${esc(team.color)}">${esc(team.name)}</span>` : ""}
+                <span class="wallet-mini" title="${esc(t.wallet)}">${esc(shortWallet(t.wallet))}</span>
+              </div>
+            </td>
+            <td class="num" style="font-weight:700;color:#fff;">${fmtUsd(t.equity)}</td>
+            <td class="num ${roiCls}">${roi >= 0 ? "+" : ""}${roi.toFixed(2)}%</td>
+            <td class="num" style="color:var(--muted);">${Number(t.openPositions || 0)}</td>
+            <td class="num"><span class="status-pill">${esc(t.status)}</span></td>
+          </tr>
+        `;
+      }).join("");
+
+      let reviewSection = "";
+      if (reviewTraders.length) {
+        reviewSection += `
+          <tr class="review-divider">
+            <td colspan="7">Under Review — Sedang Diaudit Genesis Crew (Sementara Tidak Masuk Grafik)</td>
+          </tr>
+        `;
+        reviewSection += reviewTraders.map((t) => {
+          const roi = t.initialEquity > 0 ? ((t.equity - t.initialEquity) / t.initialEquity) * 100 : 0;
+          const roiCls = roi >= 0 ? "roi-pos" : "roi-neg";
+          const team = teamMap[t.teamId];
+          const initials = t.handle.replace(/^@/, "").slice(0, 2).toUpperCase();
+
+          return `
+            <tr class="review-row">
+              <td class="rank-rev">REV</td>
+              <td><span class="delta-flat">&ndash;</span></td>
+              <td>
+                <div class="trader-cell">
+                  <span class="dot" style="background:var(--amber)"></span>
+                  <span class="avatar" style="background:#3a2d14;color:#fcd34d;">${esc(initials)}</span>
+                  <span style="font-weight:600;color:#eceae4;">${esc(t.handle)}</span>
+                  ${team ? `<span class="team-badge" style="color:var(--muted)">${esc(team.name)}</span>` : ""}
+                  <span class="wallet-mini" title="${esc(t.wallet)}">${esc(shortWallet(t.wallet))}</span>
+                </div>
+              </td>
+              <td class="num" style="color:#eceae4;">${fmtUsd(t.equity)}</td>
+              <td class="num ${roiCls}">${roi >= 0 ? "+" : ""}${roi.toFixed(2)}%</td>
+              <td class="num" style="color:var(--muted);">${Number(t.openPositions || 0)}</td>
+              <td class="num"><span class="status-review">Under Review</span></td>
+            </tr>
+          `;
+        }).join("");
+      }
+
+      let dqSection = "";
+      if (dqTraders.length) {
+        dqSection += `
+          <tr class="dq-divider">
+            <td colspan="7">Disqualified — Tidak Masuk Peringkat &amp; Tidak Dihitung ke Tim</td>
+          </tr>
+        `;
+        dqSection += dqTraders.map((t) => {
+          const roi = t.initialEquity > 0 ? ((t.equity - t.initialEquity) / t.initialEquity) * 100 : 0;
+          const roiCls = roi >= 0 ? "roi-pos" : "roi-neg";
+          const team = teamMap[t.teamId];
+          const initials = t.handle.replace(/^@/, "").slice(0, 2).toUpperCase();
+
+          return `
+            <tr class="dq-row">
+              <td class="rank-dq">DQ</td>
+              <td><span class="delta-flat">&ndash;</span></td>
+              <td>
+                <div class="trader-cell">
+                  <span class="dot" style="background:var(--red)"></span>
+                  <span class="avatar" style="background:#3a2022;color:#fca5a5;">${esc(initials)}</span>
+                  <span style="font-weight:600;color:#d6d3cb;text-decoration:line-through;">${esc(t.handle)}</span>
+                  ${team ? `<span class="team-badge" style="color:var(--muted)">${esc(team.name)}</span>` : ""}
+                  <span class="wallet-mini" title="${esc(t.wallet)}">${esc(shortWallet(t.wallet))}</span>
+                </div>
+              </td>
+              <td class="num" style="color:#d6d3cb;">${fmtUsd(t.equity)}</td>
+              <td class="num ${roiCls}">${roi >= 0 ? "+" : ""}${roi.toFixed(2)}%</td>
+              <td class="num" style="color:var(--muted);">${Number(t.openPositions || 0)}</td>
+              <td class="num"><span class="status-dq">Disqualified</span></td>
+            </tr>
+          `;
+        }).join("");
+      }
+
+      tbody.innerHTML = activeRows + reviewSection + dqSection;
+
+      tbody.querySelectorAll("tr[data-trader-id]").forEach((tr) => {
+        const id = tr.dataset.traderId;
+        if (top10.some((x) => x.id === id)) {
+          tr.addEventListener("click", () => toggleTraderFocus(id));
+        }
+      });
+    }
+
+    // =========================================================================
+    // PANEL ADMIN GENESIS CREW
+    // =========================================================================
+    function renderTeamsManageAdmin(round) {
+      document.getElementById("teamsRoundName").textContent = round ? round.label : "-";
+      document.getElementById("teamsManageCount").textContent = round ? round.teams.length : 0;
+      const teamsBox = document.getElementById("teamsManageList");
+
+      if (!round || !round.teams.length) {
+        teamsBox.innerHTML = `<p style="font-family:var(--mono);font-size:12px;color:var(--muted);padding:6px 0;">Belum ada tim di ronde ini. Gunakan form di atas untuk membuat tim baru.</p>`;
+        return;
+      }
+
+      teamsBox.innerHTML = round.teams.map((tm) => {
+        const memberCount = round.traders.filter((t) => t.teamId === tm.id).length;
+        return `
+          <div class="team-edit-row" data-tid="${esc(tm.id)}">
+            <div>
+              <input type="text" class="inp-team-name" value="${esc(tm.name)}" title="Nama Tim" />
+              <div style="font-family:var(--mono);font-size:10.5px;color:var(--muted);margin-top:3px;">
+                Anggota terdaftar: ${memberCount} orang
+              </div>
+            </div>
+            <input type="number" class="inp-team-max" value="${Number(tm.maxMembers || 4)}" min="1" max="50" title="Maks. Anggota" />
+            <select class="inp-team-color" title="Warna Badge">
+              ${buildColorOptionsHtml(tm.color)}
+            </select>
+            <div style="display:flex;gap:6px;">
+              <button class="btn-primary btn-save-team" style="padding:6px 10px;font-size:11.5px;">Simpan</button>
+              <button class="btn-danger btn-del-team" style="padding:6px 10px;font-size:11.5px;">Hapus</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      teamsBox.querySelectorAll(".btn-save-team").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const row = btn.closest(".team-edit-row");
+          const tid = row.dataset.tid;
+          const name = row.querySelector(".inp-team-name").value.trim();
+          const maxMembers = parseInt(row.querySelector(".inp-team-max").value, 10) || 4;
+          const color = row.querySelector(".inp-team-color").value || "#e0c184";
+          if (!name || !sb) return;
+
+          btn.disabled = true;
+          btn.textContent = "...";
+          try {
+            const { error } = await sb
+              .from("teams")
+              .update({ name, max_members: maxMembers, color })
+              .eq("id", tid);
+            if (error) throw error;
+            await loadFromSupabase({ refreshAdmin: true });
+            showToast(`Tim "${name}" diperbarui`);
+          } catch (err) {
+            showToast("Gagal memperbarui tim: " + (err.message || err));
+            btn.disabled = false;
+            btn.textContent = "Simpan";
+          }
+        });
+      });
+
+      teamsBox.querySelectorAll(".btn-del-team").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const row = btn.closest(".team-edit-row");
+          const tid = row.dataset.tid;
+          const tm = round.teams.find((x) => x.id === tid);
+          if (!tm || !sb) return;
+          if (!confirm(`Hapus tim "${tm.name}"? Peserta di tim ini tidak ikut terhapus dan otomatis menjadi Solo.`)) return;
+
+          btn.disabled = true;
+          try {
+            const { error } = await sb.from("teams").delete().eq("id", tid);
+            if (error) throw error;
+            await loadFromSupabase({ refreshAdmin: true });
+            showToast(`Tim "${tm.name}" dihapus`);
+          } catch (err) {
+            showToast("Gagal menghapus tim: " + (err.message || err));
+            btn.disabled = false;
+          }
+        });
+      });
+    }
+
+    function renderRoundsManageAdmin() {
+      const orderedRounds = getOrderedRounds();
+      const canDeleteRound = orderedRounds.length > 1;
+
+      const roundsBox = document.getElementById("roundsListBox");
+      roundsBox.innerHTML = orderedRounds.map((r) => {
+        const isCurrent = r.id === state.activeRound;
+        const isDefault = r.id === state.defaultRound;
+        return `
+          <div class="manage-item-row">
+            <div>
+              <strong style="color:${isCurrent ? "var(--gold)" : "#fff"};">${esc(r.label)}</strong>
+              ${isDefault ? `<span class="default-pill">Default Publik</span>` : ""}
+              <span style="color:var(--muted); margin-left:8px;">
+                ${r.traders.length} peserta &middot; ${r.teams.length} tim
+              </span>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              ${!isCurrent ? `<button class="btn-mini btn-switch-round" data-rid="${esc(r.id)}">Kelola</button>` : `<span style="color:var(--green);font-size:11px;padding:4px 6px;">Sedang dibuka</span>`}
+              <button class="btn-danger btn-del-round" data-rid="${esc(r.id)}" ${!canDeleteRound ? "disabled title='Minimal harus ada 1 ronde'" : ""}>Hapus</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      roundsBox.querySelectorAll(".btn-switch-round").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.activeRound = btn.dataset.rid;
+          lockedTraderId = null;
+          renderAll({ refreshAdmin: true });
+          showToast(`Beralih mengelola ${getRound().label}`);
+        });
+      });
+
+      roundsBox.querySelectorAll(".btn-del-round").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const rid = btn.dataset.rid;
+          const target = state.rounds[rid];
+          if (!target || orderedRounds.length <= 1 || !sb) return;
+          if (!confirm(`Hapus permanen "${target.label}" beserta seluruh peserta (${target.traders.length}) dan tim (${target.teams.length}) di dalamnya?`)) return;
+
+          btn.disabled = true;
+          try {
+            const fallback = orderedRounds.find((r) => r.id !== rid);
+            if (state.defaultRound === rid && fallback) {
+              const { error: setErr } = await sb
+                .from("app_settings")
+                .update({ active_round_id: fallback.id, updated_at: new Date().toISOString() })
+                .eq("id", "main");
+              if (setErr) throw setErr;
+            }
+
+            const { error: delErr } = await sb.from("rounds").delete().eq("id", rid);
+            if (delErr) throw delErr;
+
+            if (state.activeRound === rid && fallback) {
+              state.activeRound = fallback.id;
+            }
+            await loadFromSupabase({ refreshAdmin: true });
+            showToast(`${target.label} berhasil dihapus`);
+          } catch (err) {
+            console.error(err);
+            showToast("Gagal menghapus ronde: " + (err.message || err));
+            btn.disabled = false;
+          }
+        });
+      });
+
+      const labelInp = document.getElementById("newRoundLabel");
+      if (!labelInp.value.trim()) {
+        labelInp.placeholder = `Round ${orderedRounds.length + 1}`;
+      }
+      const addRoundBtn = document.getElementById("addRoundSubmitBtn");
+      addRoundBtn.disabled = orderedRounds.length >= MAX_ROUNDS;
+      addRoundBtn.textContent = orderedRounds.length >= MAX_ROUNDS
+        ? `Maksimal ${MAX_ROUNDS} ronde tercapai`
+        : "+ Buat Ronde Baru";
+    }
+
+    function renderAdminPanel() {
+      const round = getRound();
+      if (!round || !currentUser) return;
+
+      const orderedRounds = getOrderedRounds();
+      const modalSel = document.getElementById("modalRoundSelect");
+      modalSel.innerHTML = orderedRounds.map((r) =>
+        `<option value="${esc(r.id)}" ${r.id === state.activeRound ? "selected" : ""}>${esc(r.label)}</option>`
+      ).join("");
+
+      const teamOptionsForRow = (currentTeamId) =>
+        `<option value="" ${!currentTeamId ? "selected" : ""}>Solo (Tanpa Tim)</option>` +
+        round.teams.map((tm) =>
+          `<option value="${esc(tm.id)}" ${tm.id === currentTeamId ? "selected" : ""}>${esc(tm.name)}</option>`
+        ).join("");
+
+      const listEl = document.getElementById("adminTraderList");
+      if (!round.traders.length) {
+        listEl.innerHTML = `<p style="font-family:var(--mono);font-size:12px;color:var(--muted);padding:12px 0;">Belum ada peserta di ${esc(round.label)}. Tambahkan lewat tab <strong>Tambah Peserta</strong>.</p>`;
+      } else {
+        const sortedForAdmin = round.traders.slice().sort((a, b) => b.equity - a.equity);
+        listEl.innerHTML = sortedForAdmin.map((t) => {
+          const flagHtml = hasSuspiciousJump(t) ? `<span class="warn-pill">Cek Faucet?</span>` : "";
+          return `
+            <div class="admin-card" data-id="${esc(t.id)}">
+              <div class="admin-card-top">
+                <div>
+                  <span style="font-family:var(--mono);font-size:13px;font-weight:700;color:#fff;">${esc(t.handle)}</span>
+                  ${flagHtml}
+                  <span style="font-family:var(--mono);font-size:11px;color:var(--muted);margin-left:8px;">${esc(shortWallet(t.wallet))}</span>
+                </div>
+                <div style="display:flex;gap:6px;">
+                  <button class="btn-primary btn-save-row" style="padding:5px 12px;font-size:11.5px;">Simpan</button>
+                  <button class="btn-danger btn-del-row" style="padding:5px 10px;font-size:11.5px;">Hapus</button>
+                </div>
+              </div>
+              <div class="admin-card-fields">
+                <div class="mini-field">
+                  <label>Tim</label>
+                  <select class="inp-team">${teamOptionsForRow(t.teamId)}</select>
+                </div>
+                <div class="mini-field">
+                  <label>Equity ($)</label>
+                  <input type="number" step="0.01" class="inp-eq" value="${Number(t.equity)}" />
+                </div>
+                <div class="mini-field">
+                  <label>Open</label>
+                  <input type="number" class="inp-open" value="${Number(t.openPositions || 0)}" />
+                </div>
+                <div class="mini-field">
+                  <label>Volume ($)</label>
+                  <input type="number" step="0.01" class="inp-vol" value="${Number(t.volume || 0)}" />
+                </div>
+                <div class="mini-field">
+                  <label>Status</label>
+                  <select class="inp-status">
+                    <option value="Active" ${t.status === "Active" ? "selected" : ""}>Active</option>
+                    <option value="Under Review" ${t.status === "Under Review" ? "selected" : ""}>Under Review</option>
+                    <option value="Disqualified" ${t.status === "Disqualified" ? "selected" : ""}>Disqualified</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      listEl.querySelectorAll(".btn-save-row").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const card = btn.closest(".admin-card");
+          const id = card.dataset.id;
+          const trader = round.traders.find((x) => x.id === id);
+          if (!trader || !sb) return;
+
+          const newEq = parseFloat(card.querySelector(".inp-eq").value);
+          if (isNaN(newEq)) return;
+
+          const prevOrder = getByStatusSorted(round, "Active");
+          const prevIdx = prevOrder.findIndex((x) => x.id === id);
+          const newPrevRank = prevIdx >= 0 ? (prevIdx + 1) : trader.prevRank;
+          const prevEq = Number(trader.equity);
+          const newTeamId = card.querySelector(".inp-team").value || null;
+          const newOpen = parseInt(card.querySelector(".inp-open").value, 10) || 0;
+          const newVol = parseFloat(card.querySelector(".inp-vol").value) || 0;
+          const newStatus = card.querySelector(".inp-status").value;
+
+          btn.disabled = true;
+          btn.textContent = "...";
+
+          try {
+            const { error: upErr } = await sb
+              .from("traders")
+              .update({
+                team_id: newTeamId,
+                equity: newEq,
+                open_positions: newOpen,
+                volume: newVol,
+                status: newStatus,
+                prev_rank: newPrevRank,
+                updated_at: new Date().toISOString()
+              })
+              .eq("id", id);
+            if (upErr) throw upErr;
+
+            if (newEq !== prevEq) {
+              const { error: snapErr } = await sb
+                .from("equity_snapshots")
+                .insert({
+                  trader_id: id,
+                  recorded_at: new Date().toISOString(),
+                  equity: newEq
+                });
+              if (snapErr) throw snapErr;
+            }
+
+            await loadFromSupabase({ refreshAdmin: true });
+            showToast(`${trader.handle} tersimpan ke cloud (${newStatus})`);
+          } catch (err) {
+            console.error(err);
+            showToast("Gagal menyimpan: " + (err.message || err));
+            btn.disabled = false;
+            btn.textContent = "Simpan";
+          }
+        });
+      });
+
+      listEl.querySelectorAll(".btn-del-row").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const card = btn.closest(".admin-card");
+          const id = card.dataset.id;
+          const trader = round.traders.find((x) => x.id === id);
+          if (!trader || !sb) return;
+          if (!confirm(`Hapus permanen peserta ${trader.handle} dari database?`)) return;
+
+          btn.disabled = true;
+          try {
+            const { error } = await sb.from("traders").delete().eq("id", id);
+            if (error) throw error;
+            await loadFromSupabase({ refreshAdmin: true });
+            showToast(`${trader.handle} dihapus permanen`);
+          } catch (err) {
+            showToast("Gagal menghapus: " + (err.message || err));
+            btn.disabled = false;
+          }
+        });
+      });
+
+      const teamSel = document.getElementById("newTeam");
+      const prevTeamSel = teamSel.value;
+      teamSel.innerHTML =
+        `<option value="">-- Solo (Tanpa Tim) --</option>` +
+        round.teams.map((tm) => `<option value="${esc(tm.id)}">${esc(tm.name)}</option>`).join("") +
+        `<option value="${NEW_TEAM_SENTINEL}">+ Buat Tim Baru Langsung...</option>`;
+
+      if (prevTeamSel && Array.from(teamSel.options).some((o) => o.value === prevTeamSel)) {
+        teamSel.value = prevTeamSel;
+      }
+      toggleInlineNewTeamBox();
+
+      const defaultRoundSel = document.getElementById("setDefaultRound");
+      defaultRoundSel.innerHTML = orderedRounds.map((r) =>
+        `<option value="${esc(r.id)}" ${r.id === state.defaultRound ? "selected" : ""}>${esc(r.label)}</option>`
+      ).join("");
+
+      document.getElementById("setRoundLabel").value = round.label || "";
+      document.getElementById("setAnnouncement").value = round.announcement || "";
+      document.getElementById("setMinVol").value = round.minTeamVolume || 25000;
+      document.getElementById("setFormat").value = state.competitionFormat || "both";
+      document.getElementById("setStartTime").value = round.startTime ? toDatetimeLocalValue(round.startTime) : "";
+
+      const hintEl = document.getElementById("startTimeSqlHint");
+      if (!hasStartTimeColumn) {
+        hintEl.innerHTML = `<span style="color:var(--amber)">Catatan: jalankan 1 baris SQL <code>add column start_time</code> di Supabase agar jam kick-off kustom bisa disimpan (saat ini grafik tetap otomatis sejajar ke titik data terawal).</span>`;
+      } else {
+        hintEl.textContent = "Semua garis Top 10 otomatis dimulai sejajar di waktu ini pada modal awal masing-masing (data tes sebelum kick-off tidak tampil di grafik).";
+      }
+
+      if (round.endTime) {
+        document.getElementById("setEndTime").value = toDatetimeLocalValue(round.endTime);
+      }
+
+      renderTeamsManageAdmin(round);
+      renderRoundsManageAdmin();
+    }
+
+    function toggleInlineNewTeamBox() {
+      const sel = document.getElementById("newTeam");
+      const box = document.getElementById("inlineNewTeamBox");
+      const nameInput = document.getElementById("inlineTeamName");
+      const isNew = sel.value === NEW_TEAM_SENTINEL;
+      box.classList.toggle("show", isNew);
+      nameInput.required = isNew;
+    }
+
+    function renderAll({ refreshAdmin = true } = {}) {
+      const round = getRound();
+      if (!round) return;
+
+      const activeTraders = getByStatusSorted(round, "Active");
+      const reviewTraders = getByStatusSorted(round, "Under Review");
+      const dqTraders = getByStatusSorted(round, "Disqualified");
+      const top10 = activeTraders.slice(0, 10);
+
+      renderRoundSwitcher();
+      document.getElementById("announcementText").textContent = round.announcement;
+      document.getElementById("entrantsCount").textContent = activeTraders.length;
+      updateCountdown();
+      renderChart(round, top10);
+      renderTeams(round, activeTraders);
+      renderTradersTable(round, activeTraders, reviewTraders, dqTraders, top10);
+      if (refreshAdmin && currentUser) renderAdminPanel();
+    }
+
+    // =========================================================================
+    // EVENT LISTENERS
+    // =========================================================================
+    document.getElementById("newTeamColor").innerHTML = buildColorOptionsHtml("#e0c184");
+    document.getElementById("inlineTeamColor").innerHTML = buildColorOptionsHtml("#e0c184");
+
+    document.getElementById("newTeam").addEventListener("change", toggleInlineNewTeamBox);
+
+    document.getElementById("resetZoomBtn").addEventListener("click", () => {
+      if (tvChart) tvChart.timeScale().fitContent();
+    });
+
+    document.getElementById("fullscreenBtn").addEventListener("click", async () => {
+      try {
+        if (!document.fullscreenElement) {
+          await document.documentElement.requestFullscreen();
+        } else {
+          await document.exitFullscreen();
+        }
+      } catch {
+        showToast("Browser memblokir mode full screen");
+      }
+    });
+
+    const modal = document.getElementById("adminModal");
+    document.getElementById("openAdminBtn").addEventListener("click", () => {
+      modal.classList.add("open");
+      if (currentUser) renderAdminPanel();
+    });
+    document.getElementById("closeAdminBtn").addEventListener("click", () => modal.classList.remove("open"));
+    modal.addEventListener("click", (e) => { if (e.target === modal) modal.classList.remove("open"); });
+
+    document.getElementById("modalRoundSelect").addEventListener("change", (e) => {
+      state.activeRound = e.target.value;
+      lockedTraderId = null;
+      renderAll({ refreshAdmin: true });
+    });
+
+    // Login Supabase Auth
+    document.getElementById("crewLoginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!sb) {
+        showToast("Pasang SUPABASE_KEY terlebih dahulu di index.html");
+        return;
+      }
+
+      const email = document.getElementById("loginEmail").value.trim();
+      const password = document.getElementById("loginPassword").value;
+      const errEl = document.getElementById("loginError");
+      const submitBtn = document.getElementById("loginSubmitBtn");
+
+      errEl.style.display = "none";
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Memeriksa...";
+
+      const { data, error } = await sb.auth.signInWithPassword({ email, password });
+      submitBtn.disabled = false;
+      submitBtn.textContent = "Masuk Panel Crew";
+
+      if (error) {
+        errEl.textContent = "Login gagal: email atau password salah.";
+        errEl.style.display = "block";
+        return;
+      }
+
+      currentUser = data.user;
+      document.getElementById("loginPassword").value = "";
+      updateAuthUI();
+      showToast("Berhasil masuk sebagai Genesis Crew");
+    });
+
+    // Logout lokal
+    document.getElementById("logoutBtn").addEventListener("click", async () => {
+      if (!sb) return;
+      await sb.auth.signOut({ scope: "local" });
+      currentUser = null;
+      updateAuthUI();
+      showToast("Berhasil logout dari perangkat ini");
+    });
+
+    document.getElementById("refreshCloudBtn").addEventListener("click", async () => {
+      await loadFromSupabase({ refreshAdmin: true });
+      showToast("Data terbaru dari cloud dimuat");
+    });
+
+    document.querySelectorAll("[data-tab]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("[data-tab]").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        document.querySelectorAll(".admin-tab").forEach((t) => t.style.display = "none");
+        document.getElementById(btn.dataset.tab).style.display = "block";
+      });
+    });
+
+    // Preset tombol cepat untuk Waktu Mulai Grafik (Kick-Off)
+    document.querySelectorAll("[data-start-preset]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const val = btn.dataset.startPreset;
+        if (val === "clear") {
+          document.getElementById("setStartTime").value = "";
+          return;
+        }
+        const hrs = parseFloat(val) || 0;
+        const target = new Date(Date.now() + hrs * 3600 * 1000);
+        document.getElementById("setStartTime").value = toDatetimeLocalValue(target);
+      });
+    });
+
+    // Preset tombol cepat untuk Batas Akhir Lomba
+    document.querySelectorAll("[data-preset-hours]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const hrs = parseFloat(btn.dataset.presetHours);
+        const target = new Date(Date.now() + hrs * 3600 * 1000);
+        document.getElementById("setEndTime").value = toDatetimeLocalValue(target);
+      });
+    });
+
+    // Tambah Peserta Baru
+    document.getElementById("addTraderForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const round = getRound();
+      if (!round || !sb) return;
+
+      const submitBtn = document.getElementById("addTraderSubmitBtn");
+      const handleRaw = document.getElementById("newHandle").value.trim();
+      const handle = handleRaw.startsWith("@") ? handleRaw : "@" + handleRaw;
+      const wallet = document.getElementById("newWallet").value.trim();
+      const selectedTeam = document.getElementById("newTeam").value;
+      const initial = parseFloat(document.getElementById("newInitial").value) || 1390;
+      const newId = "u_" + Date.now();
+      const color = PALETTE[round.traders.length % PALETTE.length];
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Menyimpan...";
+
+      try {
+        let finalTeamId = selectedTeam || null;
+
+        if (selectedTeam === NEW_TEAM_SENTINEL) {
+          const teamName = document.getElementById("inlineTeamName").value.trim();
+          if (!teamName) {
+            showToast("Isi nama tim baru terlebih dahulu");
+            submitBtn.disabled = false;
+            submitBtn.textContent = "+ Tambah Peserta ke Ronde Terpilih";
+            return;
+          }
+          const teamMax = parseInt(document.getElementById("inlineTeamMax").value, 10) || 4;
+          const teamColor = document.getElementById("inlineTeamColor").value || "#e0c184";
+          const createdTeamId = "tm_" + Date.now();
+
+          const { error: tmErr } = await sb.from("teams").insert({
+            id: createdTeamId,
+            round_id: round.id,
+            name: teamName,
+            color: teamColor,
+            max_members: teamMax
+          });
+          if (tmErr) throw tmErr;
+          finalTeamId = createdTeamId;
+        }
+
+        const { error: trErr } = await sb.from("traders").insert({
+          id: newId,
+          round_id: round.id,
+          handle,
+          wallet,
+          team_id: finalTeamId,
+          initial_equity: initial,
+          equity: initial,
+          prev_rank: round.traders.length + 1,
+          volume: 0,
+          open_positions: 0,
+          status: "Active",
+          color
+        });
+        if (trErr) throw trErr;
+
+        // Rekam 1 titik awal; grafik otomatis menyejajarkan dengan waktu mulai ronde
+        const { error: snapErr } = await sb.from("equity_snapshots").insert({
+          trader_id: newId,
+          recorded_at: new Date().toISOString(),
+          equity: initial
+        });
+        if (snapErr) throw snapErr;
+
+        e.target.reset();
+        document.getElementById("newInitial").value = "1390";
+        document.getElementById("inlineTeamMax").value = "4";
+        document.getElementById("newTeam").value = "";
+        toggleInlineNewTeamBox();
+
+        await loadFromSupabase({ refreshAdmin: true });
+        showToast(`${handle} ditambahkan & otomatis sejajar di grafik`);
+      } catch (err) {
+        console.error(err);
+        showToast("Gagal menambah peserta: " + (err.message || err));
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "+ Tambah Peserta ke Ronde Terpilih";
+      }
+    });
+
+    // Tambah Tim Baru di Tab Kelola Tim
+    document.getElementById("addTeamForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const round = getRound();
+      if (!round || !sb) return;
+
+      const name = document.getElementById("newTeamName").value.trim();
+      const maxMembers = parseInt(document.getElementById("newTeamMax").value, 10) || 4;
+      const color = document.getElementById("newTeamColor").value || "#e0c184";
+      if (!name) return;
+
+      const btn = document.getElementById("addTeamSubmitBtn");
+      btn.disabled = true;
+      btn.textContent = "Menambahkan...";
+
+      try {
+        const { error } = await sb.from("teams").insert({
+          id: "tm_" + Date.now(),
+          round_id: round.id,
+          name,
+          color,
+          max_members: maxMembers
+        });
+        if (error) throw error;
+
+        e.target.reset();
+        document.getElementById("newTeamMax").value = "4";
+        await loadFromSupabase({ refreshAdmin: true });
+        showToast(`Tim "${name}" ditambahkan ke ${round.label}`);
+      } catch (err) {
+        showToast("Gagal menambah tim: " + (err.message || err));
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "+ Tambahkan Tim";
+      }
+    });
+
+    // Buat Ronde Baru
+    document.getElementById("addRoundForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!sb) return;
+
+      const orderedRounds = getOrderedRounds();
+      if (orderedRounds.length >= MAX_ROUNDS) {
+        showToast(`Maksimal ${MAX_ROUNDS} ronde sudah tercapai`);
+        return;
+      }
+
+      const label = document.getElementById("newRoundLabel").value.trim();
+      if (!label) return;
+
+      const hours = parseFloat(document.getElementById("newRoundDuration").value) || 168;
+      const minVol = parseFloat(document.getElementById("newRoundMinVol").value) || 25000;
+      const announcement = document.getElementById("newRoundAnnouncement").value.trim()
+        || `Garuda Chain ID Trading Competition (${label}) Supported by Aster sedang berlangsung. Wajib 1x klaim faucet sebelum kick-off.`;
+      const copyTeams = document.getElementById("copyTeamsCheck").checked;
+      const makeDefault = document.getElementById("makeDefaultRoundCheck").checked;
+
+      const newRoundId = "round_" + Date.now();
+      const nowIso = new Date().toISOString();
+      const endIso = new Date(Date.now() + hours * 3600 * 1000).toISOString();
+      const currentRound = getRound();
+      const btn = document.getElementById("addRoundSubmitBtn");
+
+      btn.disabled = true;
+      btn.textContent = "Membuat ronde...";
+
+      try {
+        const roundPayload = {
+          id: newRoundId,
+          label,
+          announcement,
+          end_time: endIso,
+          min_team_volume: minVol
+        };
+        if (hasStartTimeColumn) {
+          roundPayload.start_time = nowIso;
+        }
+
+        const { error: rErr } = await sb.from("rounds").insert(roundPayload);
+        if (rErr) throw rErr;
+
+        if (copyTeams && currentRound && currentRound.teams.length) {
+          const teamRows = currentRound.teams.map((tm, idx) => ({
+            id: `tm_${Date.now()}_${idx}`,
+            round_id: newRoundId,
+            name: tm.name,
+            color: tm.color,
+            max_members: tm.maxMembers
+          }));
+          const { error: tErr } = await sb.from("teams").insert(teamRows);
+          if (tErr) throw tErr;
+        }
+
+        if (makeDefault) {
+          const { error: sErr } = await sb
+            .from("app_settings")
+            .update({ active_round_id: newRoundId, updated_at: nowIso })
+            .eq("id", "main");
+          if (sErr) throw sErr;
+        }
+
+        e.target.reset();
+        document.getElementById("newRoundMinVol").value = "25000";
+        document.getElementById("copyTeamsCheck").checked = true;
+        document.getElementById("makeDefaultRoundCheck").checked = true;
+
+        state.activeRound = newRoundId;
+        lockedTraderId = null;
+        await loadFromSupabase({ refreshAdmin: true });
+        showToast(`${label} berhasil dibuat!`);
+      } catch (err) {
+        console.error(err);
+        showToast("Gagal membuat ronde: " + (err.message || err));
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "+ Buat Ronde Baru";
+      }
+    });
+
+    // Simpan Pengaturan Lomba ke Supabase
+    document.getElementById("saveSettingsBtn").addEventListener("click", async () => {
+      const round = getRound();
+      if (!round || !sb) return;
+
+      const btn = document.getElementById("saveSettingsBtn");
+      const label = document.getElementById("setRoundLabel").value.trim() || round.label;
+      const announcement = document.getElementById("setAnnouncement").value.trim();
+      const minVol = parseFloat(document.getElementById("setMinVol").value) || 25000;
+      const format = document.getElementById("setFormat").value;
+      const defaultRound = document.getElementById("setDefaultRound").value;
+      const startVal = document.getElementById("setStartTime").value;
+      const endVal = document.getElementById("setEndTime").value;
+      const endIso = endVal ? new Date(endVal).toISOString() : round.endTime;
+
+      btn.disabled = true;
+      btn.textContent = "Menyimpan...";
+
+      try {
+        const updatePayload = {
+          label,
+          announcement,
+          min_team_volume: minVol,
+          end_time: endIso
+        };
+
+        if (hasStartTimeColumn) {
+          updatePayload.start_time = startVal ? new Date(startVal).toISOString() : null;
+        }
+
+        const { error: rErr } = await sb
+          .from("rounds")
+          .update(updatePayload)
+          .eq("id", round.id);
+        if (rErr) throw rErr;
+
+        const { error: sErr } = await sb
+          .from("app_settings")
+          .update({
+            competition_format: format,
+            active_round_id: defaultRound,
+            updated_at: new Date().toISOString()
+          })
+          .eq("id", "main");
+        if (sErr) throw sErr;
+
+        await loadFromSupabase({ refreshAdmin: true });
+        showToast("Pengaturan lomba & waktu mulai grafik tersimpan");
+      } catch (err) {
+        console.error(err);
+        showToast("Gagal menyimpan pengaturan: " + (err.message || err));
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Simpan Pengaturan ke Cloud";
+      }
+    });
+
+    // Export Backup JSON
+    document.getElementById("exportJsonBtn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `garudachain-cloud-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+    });
+
+    // =========================================================================
+    // STARTUP
+    // =========================================================================
+    (async function boot() {
+      if (!initSupabase()) return;
+
+      const { data: { session } } = await sb.auth.getSession();
+      currentUser = session ? session.user : null;
+      updateAuthUI();
+
+      sb.auth.onAuthStateChange((_event, nextSession) => {
+        currentUser = nextSession ? nextSession.user : null;
+        updateAuthUI();
+      });
+
+      await loadFromSupabase({ refreshAdmin: true });
+      subscribeRealtime();
+      setInterval(updateCountdown, 1000);
+    })();
+  </script>
+</body>
+</html>
