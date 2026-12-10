@@ -79,7 +79,7 @@
 
     .brand { display: flex; align-items: center; gap: 18px; }
 
-    /* Bingkai Logo Bulat Emas Metalik Ganda (Ala The Asterverse) */
+    /* Bingkai Logo Bulat Emas Metalik Ganda */
     .brand-logo {
       width: 68px;
       height: 68px;
@@ -220,7 +220,7 @@
       font-family: var(--mono);
       font-size: 12px;
       color: var(--muted);
-      max-width: 650px;
+      max-width: 660px;
     }
 
     .controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
@@ -275,6 +275,8 @@
       background: var(--surface-2);
     }
 
+    .btn-outline:disabled { opacity: 0.5; cursor: not-allowed; }
+
     .btn-mini {
       background: var(--surface-2);
       border: 1px solid var(--border);
@@ -288,6 +290,7 @@
     }
 
     .btn-mini:hover { color: var(--gold); border-color: var(--gold-border); }
+    .btn-mini:disabled { opacity: 0.45; cursor: not-allowed; }
 
     /* Announcement Banner */
     .banner {
@@ -585,7 +588,17 @@
       opacity: 0.9;
     }
 
-    .wallet-mini { font-size: 11px; color: var(--muted); margin-left: 4px; }
+    .wallet-mini {
+      font-size: 11px;
+      color: var(--muted);
+      margin-left: 4px;
+      text-decoration: none;
+    }
+
+    a.wallet-mini:hover {
+      color: var(--gold);
+      text-decoration: underline;
+    }
 
     .vol-box { min-width: 175px; }
     .vol-val { font-size: 12px; margin-bottom: 5px; color: #e9e4d9; }
@@ -632,6 +645,26 @@
       color: var(--amber);
       border: 1px solid rgba(245, 158, 11, 0.35);
       margin-left: 6px;
+    }
+
+    .err-pill {
+      display: inline-block;
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: rgba(248, 113, 113, 0.14);
+      color: var(--red);
+      border: 1px solid rgba(248, 113, 113, 0.35);
+    }
+
+    .ok-pill {
+      display: inline-block;
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: rgba(52, 211, 153, 0.12);
+      color: var(--green);
+      border: 1px solid rgba(52, 211, 153, 0.3);
     }
 
     .default-pill {
@@ -696,7 +729,7 @@
       border: 1px solid var(--gold-border);
       border-radius: 14px;
       width: 100%;
-      max-width: 880px;
+      max-width: 920px;
       max-height: 88vh;
       overflow-y: auto;
       padding: 22px;
@@ -750,6 +783,46 @@
     }
 
     .tabs { display: flex; gap: 6px; margin-bottom: 18px; flex-wrap: wrap; }
+
+    .sync-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      background: rgba(224, 193, 132, 0.06);
+      border: 1px solid var(--gold-border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+    }
+
+    .sync-toolbar-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .filter-bar {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .filter-bar input, .filter-bar select {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 10px;
+      border-radius: 7px;
+      font-family: var(--mono);
+      font-size: 12px;
+    }
+
+    .filter-bar input:focus, .filter-bar select:focus { outline: none; border-color: var(--gold); }
 
     .sub-box {
       background: var(--surface-2);
@@ -871,9 +944,23 @@
       align-items: center;
       flex-wrap: wrap;
       gap: 8px;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
       padding-bottom: 8px;
       border-bottom: 1px solid var(--border-soft);
+    }
+
+    .radar-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 10px;
+      padding: 6px 9px;
+      background: rgba(0, 0, 0, 0.28);
+      border-radius: 6px;
     }
 
     .admin-card-fields {
@@ -901,6 +988,45 @@
       border-radius: 6px;
       font-family: var(--mono);
       font-size: 12px;
+    }
+
+    /* Audit CSV Result Box */
+    .audit-result-box {
+      display: none;
+      margin-top: 14px;
+      background: var(--bg);
+      border: 1px solid var(--gold-border);
+      border-radius: 9px;
+      padding: 14px;
+      font-family: var(--mono);
+      font-size: 12px;
+    }
+
+    .audit-result-box.show { display: block; }
+
+    .audit-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .audit-metric {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 10px;
+    }
+
+    .audit-actions-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
     }
 
     /* Baris Edit Tim */
@@ -966,7 +1092,7 @@
     .toast.show { display: block; }
 
     @media (max-width: 760px) {
-      .stats-grid, .form-grid, .form-grid-3 { grid-template-columns: 1fr; }
+      .stats-grid, .form-grid, .form-grid-3, .audit-grid, .filter-bar { grid-template-columns: 1fr; }
       .admin-card-fields { grid-template-columns: 1fr 1fr; }
       .team-edit-row { grid-template-columns: 1fr 1fr; }
       .brand-text h1 { font-size: 16px; }
@@ -1028,7 +1154,7 @@
       <div>
         <h2 class="page-title">Competition Leaderboard</h2>
         <p class="page-desc">
-          Ranked by Aster Testnet equity — wallet balance plus unrealised P&amp;L across active markets. Accounts marked Under Review or Disqualified are excluded from the chart and placed below active rankings.
+          Ranked by Aster Testnet USDT equity — wallet USDT balance plus unrealised P&amp;L across active markets. Accounts marked Under Review or Disqualified are excluded from the chart and placed below active rankings.
         </p>
       </div>
       <div class="controls">
@@ -1104,7 +1230,7 @@
     <section class="panel" id="leaderboard-table">
       <div class="panel-header">
         <div class="panel-title">Traders (Solo) <span id="tradersCountBadge" style="font-family:var(--mono);font-size:12px;color:var(--muted);font-weight:400;"></span></div>
-        <div class="panel-hint">Klik baris Top 10 untuk fokus di grafik</div>
+        <div class="panel-hint">Klik baris Top 10 untuk fokus di grafik &middot; Klik alamat 0x... untuk cek Explorer</div>
       </div>
       <div class="table-scroll">
         <table>
@@ -1113,7 +1239,7 @@
               <th>#</th>
               <th>&plusmn;</th>
               <th>Trader</th>
-              <th class="num">Equity</th>
+              <th class="num">Equity (USDT)</th>
               <th class="num">ROI</th>
               <th class="num">Open</th>
               <th class="num">Status</th>
@@ -1131,6 +1257,7 @@
         <a href="https://bit.ly/KomunitasGarudaChain" target="_blank" rel="noopener noreferrer">bit.ly/KomunitasGarudaChain</a>
       </div>
       <div class="footer-right">
+        <span class="sync-badge" id="autoSyncFooterBadge" style="display:none;color:var(--gold);border-color:var(--gold-border);"></span>
         <span class="sync-badge" id="syncStatusBadge">Menghubungkan...</span>
         <svg width="12" height="12" viewBox="0 0 24 24" fill="#E0C184">
           <path d="M12 2L14.6 9.4L22 12L14.6 14.6L12 22L9.4 14.6L2 12L9.4 9.4L12 2Z"/>
@@ -1147,7 +1274,7 @@
         <div>
           <h3 style="font-family: var(--mono); font-size: 15px; color: var(--gold);">Genesis Crew Control Panel</h3>
           <p style="font-family: var(--mono); font-size: 11px; color: var(--muted); margin-top: 2px;">
-            Terhubung ke Cloud Supabase &middot; Atur jadwal kick-off grafik, tim, peserta, &amp; ronde.
+            Terhubung ke Cloud Supabase &amp; Aster Testnet Explorer (USDT Equity + Radar Anti-Faucet ASTER).
           </p>
         </div>
         <button class="close-btn" id="closeAdminBtn">&times;</button>
@@ -1190,18 +1317,49 @@
         </div>
 
         <div class="tabs">
-          <button class="seg-btn active" data-tab="tabUpdate">Update Equity &amp; Audit</button>
+          <button class="seg-btn active" data-tab="tabUpdate">Update Equity &amp; Sync</button>
           <button class="seg-btn" data-tab="tabAdd">Tambah Peserta</button>
+          <button class="seg-btn" data-tab="tabAuditCsv">Audit CSV</button>
           <button class="seg-btn" data-tab="tabTeams">Kelola Tim</button>
           <button class="seg-btn" data-tab="tabRounds">Kelola Ronde</button>
           <button class="seg-btn" data-tab="tabSettings">Pengaturan &amp; Backup</button>
         </div>
 
-        <!-- Tab 1: Update Equity & Pindah Tim -->
+        <!-- Tab 1: Update Equity & Sync Aster Explorer -->
         <div id="tabUpdate" class="admin-tab">
-          <p style="font-size:12px; color:var(--muted); margin-bottom:12px;">
-            Ubah angka equity, pindah tim peserta, atau ganti status ke <strong>Under Review</strong> / <strong>Disqualified</strong>. Lonjakan equity lebih dari $900 dalam satu pembaruan otomatis memunculkan tanda <strong>Cek Faucet?</strong>.
-          </p>
+          <div class="sync-toolbar">
+            <div>
+              <div style="font-family:var(--mono);font-size:12.5px;font-weight:700;color:var(--gold);">
+                Aster Testnet Explorer Live Sync (USDT)
+              </div>
+              <div id="syncProgressText" style="font-family:var(--mono);font-size:11px;color:var(--muted);margin-top:2px;">
+                Tarik saldo USDT terbaru &amp; pantau token ASTER (&gt; 1,000 = indikasi multi-faucet).
+              </div>
+            </div>
+            <div class="sync-toolbar-actions">
+              <select class="inline-select" id="autoSyncIntervalSelect" title="Auto-Sync berkala selama halaman ini terbuka">
+                <option value="0">Auto-Sync: Off</option>
+                <option value="120">Auto-Sync: 2 Menit</option>
+                <option value="300">Auto-Sync: 5 Menit</option>
+              </select>
+              <button class="btn-primary" id="syncAllExplorerBtn" style="padding:8px 14px;font-size:12px;">
+                Sync Semua dari Aster Explorer
+              </button>
+            </div>
+          </div>
+
+          <div class="filter-bar">
+            <input type="text" id="adminSearchInput" placeholder="Cari @handle atau potongan alamat 0x..." />
+            <select id="adminFilterSelect">
+              <option value="all">Tampilkan: Semua Peserta</option>
+              <option value="flagged">Perlu Cek Faucet / Peringatan</option>
+              <option value="error">Gagal Sync / Wallet Error</option>
+              <option value="Active">Status: Active</option>
+              <option value="Under Review">Status: Under Review</option>
+              <option value="Disqualified">Status: Disqualified</option>
+            </select>
+          </div>
+
           <div id="adminTraderList"></div>
         </div>
 
@@ -1222,8 +1380,8 @@
                 <select id="newTeam"></select>
               </div>
               <div class="field">
-                <label>Modal Awal 1x Faucet (USD)</label>
-                <input type="number" step="0.01" id="newInitial" value="1390" required />
+                <label>Modal Awal 1x Faucet (USDT)</label>
+                <input type="number" step="0.01" id="newInitial" value="1000" required />
               </div>
             </div>
 
@@ -1251,7 +1409,46 @@
           </form>
         </div>
 
-        <!-- Tab 3: Kelola Tim -->
+        <!-- Tab 3: Audit CSV (Rekonsiliasi Calon Juara) -->
+        <div id="tabAuditCsv" class="admin-tab" style="display:none;">
+          <div class="sub-box" style="margin-bottom:0;">
+            <div class="sub-box-title">Rekonsiliasi File Transaction History (.csv) vs Aster Explorer</div>
+            <p style="font-size:12px; color:var(--muted); margin-bottom:12px;">
+              Minta calon juara mengekspor <strong>Transaction history.csv</strong> dari menu <em>Perp &rarr; Transaction History</em> di dashboard Aster Testnet, lalu unggah di sini. Sistem menghitung mundur saldo awal <strong>ASTER</strong> dan membandingkan <strong>USDT</strong> aktual terhadap standar 1x klaim faucet (1,000 ASTER + 1,000 USDT).
+            </p>
+            <div class="form-grid">
+              <div class="field">
+                <label>Pilih Peserta dari Ronde Terpilih</label>
+                <select id="auditTraderSelect"></select>
+              </div>
+              <div class="field">
+                <label>Atau Tempel Alamat Wallet Langsung (0x...)</label>
+                <input type="text" id="auditWalletInput" placeholder="0x..." />
+              </div>
+              <div class="field" style="grid-column: 1 / -1;">
+                <label>Unggah File CSV (Transaction history YYYY-MM-DD.csv)</label>
+                <input type="file" id="auditCsvFile" accept=".csv,text/csv" />
+              </div>
+            </div>
+
+            <div style="margin-bottom:12px;">
+              <label class="check-row" style="margin-bottom:6px;">
+                <input type="checkbox" id="auditFilterKickoffCheck" />
+                <span id="auditFilterKickoffLabel">Hanya hitung transaksi setelah waktu Kick-Off</span>
+              </label>
+              <div id="auditCustomKickoffWrap" style="display:none;align-items:center;gap:8px;flex-wrap:wrap;padding-left:22px;">
+                <input type="datetime-local" id="auditCustomKickoffInput" style="background:var(--bg);border:1px solid var(--border);color:var(--text);padding:5px 8px;border-radius:6px;font-family:var(--mono);font-size:11.5px;" />
+                <button type="button" class="btn-mini" id="jumpToKickoffSettingsBtn">Atur Kick-Off Permanen di Pengaturan &rarr;</button>
+              </div>
+            </div>
+
+            <button type="button" class="btn-primary" id="runAuditCsvBtn">Hitung &amp; Verifikasi Audit Sekarang</button>
+
+            <div class="audit-result-box" id="auditResultBox"></div>
+          </div>
+        </div>
+
+        <!-- Tab 4: Kelola Tim -->
         <div id="tabTeams" class="admin-tab" style="display:none;">
           <div class="sub-box">
             <div class="sub-box-title">+ Buat Tim Baru di <span id="teamsRoundName">-</span></div>
@@ -1283,7 +1480,7 @@
           </div>
         </div>
 
-        <!-- Tab 4: Kelola Ronde -->
+        <!-- Tab 5: Kelola Ronde -->
         <div id="tabRounds" class="admin-tab" style="display:none;">
           <div class="sub-box">
             <div class="sub-box-title">Daftar Ronde Saat Ini</div>
@@ -1332,7 +1529,7 @@
           </div>
         </div>
 
-        <!-- Tab 5: Settings & Backup -->
+        <!-- Tab 6: Settings & Backup -->
         <div id="tabSettings" class="admin-tab" style="display:none;">
           <div class="form-grid">
             <div class="field" style="grid-column: 1 / -1;">
@@ -1385,6 +1582,7 @@
           </div>
           <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:12px;">
             <button class="btn-primary" id="saveSettingsBtn">Simpan Pengaturan ke Cloud</button>
+            <button class="btn-outline" id="normalizeInitialBtn">Set Modal Awal Semua Peserta ke $1,000</button>
             <button class="btn-outline" id="exportJsonBtn">Export Backup JSON</button>
           </div>
         </div>
@@ -1402,8 +1600,13 @@
     const SUPABASE_KEY = "sb_publishable_-xuourxcMFsT2KmAXn9r6g_8HCXUGP7";
     // =========================================================================
 
+    const ASTER_EXPLORER_API = "https://explorer.asterdextestnet.com/explorer";
+    const ASTER_EXPLORER_WEB = "https://asterdex-testnet.com/en/explorer/address/";
+    const FAUCET_USDT_CAP = 1000;
+    const FAUCET_ASTER_CAP = 1000;
     const MAX_ROUNDS = 5;
     const NEW_TEAM_SENTINEL = "__NEW_TEAM__";
+    const AUDIT_CACHE_KEY = "gc_aster_audit_cache_v2";
 
     const PALETTE = [
       "#e0c184", "#38bdf8", "#facc15", "#c084fc", "#f472b6",
@@ -1430,6 +1633,21 @@
     let realtimeTimer = null;
     let hasInitializedRound = false;
     let hasStartTimeColumn = false;
+    let isSyncing = false;
+    let autoSyncTimerId = null;
+
+    let auditCache = {};
+    try {
+      auditCache = JSON.parse(localStorage.getItem(AUDIT_CACHE_KEY) || "{}");
+    } catch {
+      auditCache = {};
+    }
+
+    function saveAuditCache() {
+      try {
+        localStorage.setItem(AUDIT_CACHE_KEY, JSON.stringify(auditCache));
+      } catch {}
+    }
 
     let state = {
       activeRound: null,
@@ -1450,6 +1668,15 @@
 
     const fmtUsd = (n) => "$" + Number(n || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     const shortWallet = (w) => w && w.length > 10 ? `${w.slice(0, 6)}...${w.slice(-4)}` : (w || "-");
+    const isValidWallet = (w) => /^0x[a-fA-F0-9]{40}$/.test(String(w || "").trim());
+
+    function renderWalletHtml(wallet) {
+      const clean = String(wallet || "").trim();
+      if (isValidWallet(clean)) {
+        return `<a class="wallet-mini" href="${ASTER_EXPLORER_WEB}${encodeURIComponent(clean)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" title="Buka di Aster Testnet Explorer: ${esc(clean)}">${esc(shortWallet(clean))} &#8599;</a>`;
+      }
+      return `<span class="wallet-mini" title="${esc(clean)}">${esc(shortWallet(clean))}</span>`;
+    }
 
     function buildColorOptionsHtml(selectedHex) {
       const hasPreset = TEAM_COLORS.some((c) => c.value.toLowerCase() === String(selectedHex || "").toLowerCase());
@@ -1497,7 +1724,6 @@
         .map(([time, value]) => ({ time, value }));
     }
 
-    // Menyelaraskan seluruh garis Top 10 agar mulai di titik waktu start yang persis sama
     function computeChartWindow(round, top10) {
       const nowSec = Math.floor(Date.now() / 1000);
       const explicitStart = round && round.startTime ? Math.floor(new Date(round.startTime).getTime() / 1000) : null;
@@ -1516,7 +1742,6 @@
       if (!isFinite(earliestSnap)) earliestSnap = nowSec - 3600;
       if (!latestSnap) latestSnap = nowSec;
 
-      // Jika jadwal kick-off di masa depan, tampilkan rentang 1 jam terakhir sebagai pratinjau modal awal
       const isUpcoming = explicitStart !== null && !isNaN(explicitStart) && explicitStart > nowSec;
       let startSec = (explicitStart !== null && !isNaN(explicitStart) && !isUpcoming)
         ? explicitStart
@@ -1532,7 +1757,7 @@
     }
 
     function buildAlignedChartSeries(trader, startSec, endSec, isUpcoming) {
-      const initVal = Number(trader.initialEquity || trader.equity || 1390);
+      const initVal = Number(trader.initialEquity || trader.equity || FAUCET_USDT_CAP);
       const currVal = Number(trader.equity || initVal);
 
       if (isUpcoming) {
@@ -1546,7 +1771,6 @@
       const before = raw.filter((p) => p.time < startSec);
       const atOrAfter = raw.filter((p) => p.time >= startSec);
 
-      // Nilai jangkar tepat di titik startSec (kick-off)
       const anchorVal = before.length ? before[before.length - 1].value : initVal;
 
       const map = new Map();
@@ -1557,7 +1781,6 @@
         .sort((a, b) => a[0] - b[0])
         .map(([time, value]) => ({ time, value }));
 
-      // Perpanjang garis datar ke kanan sampai waktu terbaru agar semua peserta sejajar di sisi kanan
       const lastPoint = sorted[sorted.length - 1];
       if (lastPoint.time < endSec) {
         sorted.push({ time: endSec, value: currVal });
@@ -1568,12 +1791,21 @@
       return sorted;
     }
 
-    function hasSuspiciousJump(trader) {
+    function getSuspiciousReasons(trader) {
+      const reasons = [];
       const h = getRawSortedHistory(trader);
-      if (h.length < 2) return false;
-      const last = Number(h[h.length - 1].value);
-      const prev = Number(h[h.length - 2].value);
-      return (last - prev) >= 900;
+      if (h.length >= 2) {
+        const last = Number(h[h.length - 1].value);
+        const prev = Number(h[h.length - 2].value);
+        if ((last - prev) >= 850) {
+          reasons.push(`Lonjakan +${fmtUsd(last - prev)}`);
+        }
+      }
+      const cached = auditCache[trader.id];
+      if (cached && Array.isArray(cached.flags)) {
+        reasons.push(...cached.flags);
+      }
+      return reasons;
     }
 
     function showToast(msg) {
@@ -1581,7 +1813,7 @@
       el.textContent = msg;
       el.classList.add("show");
       clearTimeout(el._t);
-      el._t = setTimeout(() => el.classList.remove("show"), 2800);
+      el._t = setTimeout(() => el.classList.remove("show"), 3200);
     }
 
     function showConfigAlert(htmlMsg) {
@@ -1615,6 +1847,211 @@
       return round.traders
         .filter((t) => t.status === status)
         .sort((a, b) => b.equity - a.equity);
+    }
+
+    // =========================================================================
+    // KONEKSI ASTER TESTNET EXPLORER (READ-ONLY PUBLIC ENDPOINT)
+    // =========================================================================
+    async function fetchAsterUserDetails(walletAddress) {
+      const cleanWallet = String(walletAddress || "").trim();
+      if (!isValidWallet(cleanWallet)) {
+        throw new Error("Format wallet tidak valid (harus 0x + 40 karakter hex)");
+      }
+
+      const res = await fetch(ASTER_EXPLORER_API, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ type: "userDetails", user: cleanWallet })
+      });
+
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status} dari Aster Explorer`);
+      }
+
+      const data = await res.json();
+      if (!data || !data.balanceDetails) {
+        throw new Error("Wallet tidak ditemukan di Aster Explorer");
+      }
+
+      const usdt = Number(data.balanceDetails.USDT || 0);
+      const aster = Number(data.balanceDetails.ASTER || 0);
+      const stake = Number((data.staking && data.staking.totalStake) || 0);
+      const pendingDep = Number((data.staking && data.staking.totalPendingDeposits) || 0);
+      const txs = Array.isArray(data.txs) ? data.txs : [];
+
+      return { usdt, aster, stake, pendingDep, txs };
+    }
+
+    function evaluateExplorerAudit(trader, details) {
+      const flags = [];
+      const prev = auditCache[trader.id];
+
+      if (details.aster > FAUCET_ASTER_CAP + 0.05) {
+        const estFaucet = (details.aster / FAUCET_ASTER_CAP).toFixed(1);
+        flags.push(`ASTER ${details.aster.toFixed(2)} (~${estFaucet}x Faucet)`);
+      } else if (prev && typeof prev.aster === "number" && details.aster > prev.aster + 0.05) {
+        flags.push(`ASTER Naik +${(details.aster - prev.aster).toFixed(2)}`);
+      }
+
+      if (details.stake > 0 || details.pendingDep > 0) {
+        flags.push("Staking Aktif");
+      }
+
+      const privacyTxs = details.txs.filter((x) => String(x.action || "").toLowerCase() === "changeprivacymode");
+      if (privacyTxs.length > 0) {
+        const latestPriv = privacyTxs[0];
+        const statusRaw = (latestPriv.data && (latestPriv.data.status || latestPriv.data.privacy || latestPriv.data.enabled))
+          || latestPriv.status
+          || "";
+        const isEnabled = String(statusRaw).toLowerCase() === "enabled" || statusRaw === true;
+        flags.push(isEnabled ? "PrivacyMode ENABLED" : `PrivacyMode diubah (${privacyTxs.length}x)`);
+      }
+
+      const orderTxs = details.txs.filter((x) => String(x.action || "").toLowerCase() === "placeorder");
+
+      auditCache[trader.id] = {
+        aster: details.aster,
+        usdt: details.usdt,
+        stake: details.stake,
+        orderCount: orderTxs.length,
+        flags,
+        lastError: null,
+        syncedAt: new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" })
+      };
+      saveAuditCache();
+      return auditCache[trader.id];
+    }
+
+    function recordSyncError(traderId, errMsg) {
+      const prev = auditCache[traderId] || {};
+      auditCache[traderId] = {
+        ...prev,
+        lastError: String(errMsg || "Gagal terhubung ke Explorer"),
+        syncedAt: new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" })
+      };
+      saveAuditCache();
+    }
+
+    async function syncSingleTraderFromExplorer(trader, round, { reloadAfter = true, preRankMap = null } = {}) {
+      try {
+        const details = await fetchAsterUserDetails(trader.wallet);
+        const auditInfo = evaluateExplorerAudit(trader, details);
+        const newEq = Number(details.usdt.toFixed(2));
+        const prevEq = Number(trader.equity);
+
+        let newPrevRank = trader.prevRank;
+        if (preRankMap && preRankMap.has(trader.id)) {
+          newPrevRank = preRankMap.get(trader.id);
+        } else {
+          const prevOrder = getByStatusSorted(round, "Active");
+          const prevIdx = prevOrder.findIndex((x) => x.id === trader.id);
+          if (prevIdx >= 0) newPrevRank = prevIdx + 1;
+        }
+
+        const { error: upErr } = await sb
+          .from("traders")
+          .update({
+            equity: newEq,
+            prev_rank: newPrevRank,
+            updated_at: new Date().toISOString()
+          })
+          .eq("id", trader.id);
+        if (upErr) throw upErr;
+
+        if (newEq !== prevEq || !trader.history || !trader.history.length) {
+          const { error: snapErr } = await sb
+            .from("equity_snapshots")
+            .insert({
+              trader_id: trader.id,
+              recorded_at: new Date().toISOString(),
+              equity: newEq
+            });
+          if (snapErr) throw snapErr;
+        }
+
+        if (reloadAfter) {
+          await loadFromSupabase({ refreshAdmin: true });
+        }
+        return { newEq, auditInfo };
+      } catch (err) {
+        recordSyncError(trader.id, err.message || err);
+        if (reloadAfter) renderAdminTraderCards();
+        throw err;
+      }
+    }
+
+    async function runBatchExplorerSync({ silent = false } = {}) {
+      const round = getRound();
+      if (!round || !sb || !currentUser || isSyncing) return;
+      if (!round.traders.length) {
+        if (!silent) showToast("Belum ada peserta di ronde ini untuk di-sync");
+        return;
+      }
+
+      isSyncing = true;
+      const btn = document.getElementById("syncAllExplorerBtn");
+      const progressEl = document.getElementById("syncProgressText");
+      if (btn) btn.disabled = true;
+
+      const preOrder = getByStatusSorted(round, "Active");
+      const preRankMap = new Map(preOrder.map((t, idx) => [t.id, idx + 1]));
+
+      let okCount = 0;
+      let failCount = 0;
+      let flagCount = 0;
+
+      for (let i = 0; i < round.traders.length; i++) {
+        const t = round.traders[i];
+        if (progressEl) {
+          progressEl.textContent = `Menyinkronkan (${i + 1}/${round.traders.length}): ${t.handle}...`;
+        }
+        try {
+          const { auditInfo } = await syncSingleTraderFromExplorer(t, round, {
+            reloadAfter: false,
+            preRankMap
+          });
+          okCount++;
+          if (auditInfo.flags.length) flagCount++;
+        } catch (err) {
+          console.warn(`Sync gagal untuk ${t.handle}:`, err);
+          failCount++;
+        }
+        await new Promise((r) => setTimeout(r, 180));
+      }
+
+      isSyncing = false;
+      await loadFromSupabase({ refreshAdmin: true });
+      if (btn) btn.disabled = false;
+
+      const nowStr = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      if (progressEl) {
+        progressEl.textContent = `Terakhir sync ${nowStr}: ${okCount} berhasil, ${failCount} gagal, ${flagCount} perlu cek faucet.`;
+      }
+      if (!silent) {
+        showToast(`Sync selesai (${okCount} OK${failCount ? `, ${failCount} gagal` : ""}${flagCount ? `, ${flagCount} peringatan` : ""})`);
+      }
+    }
+
+    function setAutoSyncInterval(seconds) {
+      if (autoSyncTimerId) {
+        clearInterval(autoSyncTimerId);
+        autoSyncTimerId = null;
+      }
+      const badge = document.getElementById("autoSyncFooterBadge");
+      const sec = Number(seconds) || 0;
+      if (sec > 0 && currentUser) {
+        autoSyncTimerId = setInterval(() => {
+          if (currentUser && sb && !isSyncing) {
+            runBatchExplorerSync({ silent: true });
+          }
+        }, sec * 1000);
+        if (badge) {
+          badge.style.display = "inline-block";
+          badge.textContent = `Auto-Sync ${Math.round(sec / 60)}m ON`;
+        }
+      } else if (badge) {
+        badge.style.display = "none";
+      }
     }
 
     // =========================================================================
@@ -1686,7 +2123,7 @@
             handle: tr.handle,
             wallet: tr.wallet,
             teamId: tr.team_id || "",
-            initialEquity: Number(tr.initial_equity || 1390),
+            initialEquity: Number(tr.initial_equity || FAUCET_USDT_CAP),
             equity: Number(tr.equity || 0),
             prevRank: Number(tr.prev_rank || 1),
             volume: Number(tr.volume || 0),
@@ -1775,6 +2212,9 @@
         emailText.textContent = currentUser.email || "Genesis Crew";
         renderAdminPanel();
       } else {
+        setAutoSyncInterval(0);
+        const autoSel = document.getElementById("autoSyncIntervalSelect");
+        if (autoSel) autoSel.value = "0";
         btn.classList.remove("logged-in");
         label.textContent = "Genesis Crew Login";
         loginGate.style.display = "block";
@@ -2140,7 +2580,7 @@
                 <span class="avatar" style="background:${esc(t.color)}">${esc(initials)}</span>
                 <span style="font-weight:600;color:#fff;">${esc(t.handle)}</span>
                 ${team ? `<span class="team-badge" style="color:${esc(team.color)}">${esc(team.name)}</span>` : ""}
-                <span class="wallet-mini" title="${esc(t.wallet)}">${esc(shortWallet(t.wallet))}</span>
+                ${renderWalletHtml(t.wallet)}
               </div>
             </td>
             <td class="num" style="font-weight:700;color:#fff;">${fmtUsd(t.equity)}</td>
@@ -2174,7 +2614,7 @@
                   <span class="avatar" style="background:#3a2d14;color:#fcd34d;">${esc(initials)}</span>
                   <span style="font-weight:600;color:#eceae4;">${esc(t.handle)}</span>
                   ${team ? `<span class="team-badge" style="color:var(--muted)">${esc(team.name)}</span>` : ""}
-                  <span class="wallet-mini" title="${esc(t.wallet)}">${esc(shortWallet(t.wallet))}</span>
+                  ${renderWalletHtml(t.wallet)}
                 </div>
               </td>
               <td class="num" style="color:#eceae4;">${fmtUsd(t.equity)}</td>
@@ -2209,7 +2649,7 @@
                   <span class="avatar" style="background:#3a2022;color:#fca5a5;">${esc(initials)}</span>
                   <span style="font-weight:600;color:#d6d3cb;text-decoration:line-through;">${esc(t.handle)}</span>
                   ${team ? `<span class="team-badge" style="color:var(--muted)">${esc(team.name)}</span>` : ""}
-                  <span class="wallet-mini" title="${esc(t.wallet)}">${esc(shortWallet(t.wallet))}</span>
+                  ${renderWalletHtml(t.wallet)}
                 </div>
               </td>
               <td class="num" style="color:#d6d3cb;">${fmtUsd(t.equity)}</td>
@@ -2394,15 +2834,12 @@
         : "+ Buat Ronde Baru";
     }
 
-    function renderAdminPanel() {
+    function renderAdminTraderCards() {
       const round = getRound();
       if (!round || !currentUser) return;
 
-      const orderedRounds = getOrderedRounds();
-      const modalSel = document.getElementById("modalRoundSelect");
-      modalSel.innerHTML = orderedRounds.map((r) =>
-        `<option value="${esc(r.id)}" ${r.id === state.activeRound ? "selected" : ""}>${esc(r.label)}</option>`
-      ).join("");
+      const query = (document.getElementById("adminSearchInput").value || "").trim().toLowerCase();
+      const filterMode = document.getElementById("adminFilterSelect").value || "all";
 
       const teamOptionsForRow = (currentTeamId) =>
         `<option value="" ${!currentTeamId ? "selected" : ""}>Solo (Tanpa Tim)</option>` +
@@ -2410,57 +2847,134 @@
           `<option value="${esc(tm.id)}" ${tm.id === currentTeamId ? "selected" : ""}>${esc(tm.name)}</option>`
         ).join("");
 
+      const sorted = round.traders.slice().sort((a, b) => b.equity - a.equity);
+      const filtered = sorted.filter((t) => {
+        if (query) {
+          const matchHandle = String(t.handle || "").toLowerCase().includes(query);
+          const matchWallet = String(t.wallet || "").toLowerCase().includes(query);
+          if (!matchHandle && !matchWallet) return false;
+        }
+        const reasons = getSuspiciousReasons(t);
+        const cached = auditCache[t.id];
+        if (filterMode === "flagged") return reasons.length > 0;
+        if (filterMode === "error") return Boolean(cached && cached.lastError);
+        if (filterMode !== "all") return t.status === filterMode;
+        return true;
+      });
+
       const listEl = document.getElementById("adminTraderList");
-      if (!round.traders.length) {
+      if (!sorted.length) {
         listEl.innerHTML = `<p style="font-family:var(--mono);font-size:12px;color:var(--muted);padding:12px 0;">Belum ada peserta di ${esc(round.label)}. Tambahkan lewat tab <strong>Tambah Peserta</strong>.</p>`;
-      } else {
-        const sortedForAdmin = round.traders.slice().sort((a, b) => b.equity - a.equity);
-        listEl.innerHTML = sortedForAdmin.map((t) => {
-          const flagHtml = hasSuspiciousJump(t) ? `<span class="warn-pill">Cek Faucet?</span>` : "";
-          return `
-            <div class="admin-card" data-id="${esc(t.id)}">
-              <div class="admin-card-top">
-                <div>
-                  <span style="font-family:var(--mono);font-size:13px;font-weight:700;color:#fff;">${esc(t.handle)}</span>
-                  ${flagHtml}
-                  <span style="font-family:var(--mono);font-size:11px;color:var(--muted);margin-left:8px;">${esc(shortWallet(t.wallet))}</span>
-                </div>
-                <div style="display:flex;gap:6px;">
-                  <button class="btn-primary btn-save-row" style="padding:5px 12px;font-size:11.5px;">Simpan</button>
-                  <button class="btn-danger btn-del-row" style="padding:5px 10px;font-size:11.5px;">Hapus</button>
-                </div>
-              </div>
-              <div class="admin-card-fields">
-                <div class="mini-field">
-                  <label>Tim</label>
-                  <select class="inp-team">${teamOptionsForRow(t.teamId)}</select>
-                </div>
-                <div class="mini-field">
-                  <label>Equity ($)</label>
-                  <input type="number" step="0.01" class="inp-eq" value="${Number(t.equity)}" />
-                </div>
-                <div class="mini-field">
-                  <label>Open</label>
-                  <input type="number" class="inp-open" value="${Number(t.openPositions || 0)}" />
-                </div>
-                <div class="mini-field">
-                  <label>Volume ($)</label>
-                  <input type="number" step="0.01" class="inp-vol" value="${Number(t.volume || 0)}" />
-                </div>
-                <div class="mini-field">
-                  <label>Status</label>
-                  <select class="inp-status">
-                    <option value="Active" ${t.status === "Active" ? "selected" : ""}>Active</option>
-                    <option value="Under Review" ${t.status === "Under Review" ? "selected" : ""}>Under Review</option>
-                    <option value="Disqualified" ${t.status === "Disqualified" ? "selected" : ""}>Disqualified</option>
-                  </select>
-                </div>
-              </div>
-            </div>
-          `;
-        }).join("");
+        return;
+      }
+      if (!filtered.length) {
+        listEl.innerHTML = `<p style="font-family:var(--mono);font-size:12px;color:var(--muted);padding:12px 0;">Tidak ada peserta yang cocok dengan pencarian/filter saat ini.</p>`;
+        return;
       }
 
+      listEl.innerHTML = filtered.map((t) => {
+        const reasons = getSuspiciousReasons(t);
+        const flagHtml = reasons.length
+          ? `<span class="warn-pill" title="${esc(reasons.join(" | "))}">Cek Faucet? (${esc(reasons[0])})</span>`
+          : "";
+
+        const cached = auditCache[t.id];
+        let radarHtml = `
+          <div class="radar-strip">
+            <span>Belum di-sync dari Aster Explorer &middot; Klik <strong>Sync</strong> untuk tarik USDT &amp; cek saldo ASTER.</span>
+          </div>
+        `;
+
+        if (cached && cached.lastError) {
+          radarHtml = `
+            <div class="radar-strip">
+              <span class="err-pill">Sync Error</span>
+              <span style="color:#fecaca;">${esc(cached.lastError)}</span>
+              <span>&middot; ${esc(cached.syncedAt || "")}</span>
+            </div>
+          `;
+        } else if (cached && typeof cached.aster === "number") {
+          radarHtml = `
+            <div class="radar-strip">
+              <span class="${cached.aster > FAUCET_ASTER_CAP + 0.05 ? "warn-pill" : "ok-pill"}" style="margin-left:0;">
+                ASTER: ${cached.aster.toFixed(2)}
+              </span>
+              <span>USDT Explorer: <strong style="color:#fff">${fmtUsd(cached.usdt)}</strong></span>
+              <span>&middot;</span>
+              <span>Order On-Chain: <strong style="color:var(--gold)">${cached.orderCount} tx</strong></span>
+              <span>&middot;</span>
+              <span>Sync: ${esc(cached.syncedAt)}</span>
+            </div>
+          `;
+        }
+
+        return `
+          <div class="admin-card" data-id="${esc(t.id)}">
+            <div class="admin-card-top">
+              <div>
+                <span style="font-family:var(--mono);font-size:13px;font-weight:700;color:#fff;">${esc(t.handle)}</span>
+                ${flagHtml}
+                <span style="margin-left:6px;">${renderWalletHtml(t.wallet)}</span>
+              </div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button class="btn-mini btn-sync-row" style="padding:5px 10px;color:var(--gold);border-color:var(--gold-border);">Sync</button>
+                <button class="btn-primary btn-save-row" style="padding:5px 12px;font-size:11.5px;">Simpan</button>
+                <button class="btn-danger btn-del-row" style="padding:5px 10px;font-size:11.5px;">Hapus</button>
+              </div>
+            </div>
+            ${radarHtml}
+            <div class="admin-card-fields">
+              <div class="mini-field">
+                <label>Tim</label>
+                <select class="inp-team">${teamOptionsForRow(t.teamId)}</select>
+              </div>
+              <div class="mini-field">
+                <label>Equity USDT ($)</label>
+                <input type="number" step="0.01" class="inp-eq" value="${Number(t.equity)}" />
+              </div>
+              <div class="mini-field">
+                <label>Open</label>
+                <input type="number" class="inp-open" value="${Number(t.openPositions || 0)}" />
+              </div>
+              <div class="mini-field">
+                <label>Volume ($)</label>
+                <input type="number" step="0.01" class="inp-vol" value="${Number(t.volume || 0)}" />
+              </div>
+              <div class="mini-field">
+                <label>Status</label>
+                <select class="inp-status">
+                  <option value="Active" ${t.status === "Active" ? "selected" : ""}>Active</option>
+                  <option value="Under Review" ${t.status === "Under Review" ? "selected" : ""}>Under Review</option>
+                  <option value="Disqualified" ${t.status === "Disqualified" ? "selected" : ""}>Disqualified</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      // Sync individual trader
+      listEl.querySelectorAll(".btn-sync-row").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const card = btn.closest(".admin-card");
+          const id = card.dataset.id;
+          const trader = round.traders.find((x) => x.id === id);
+          if (!trader || !sb) return;
+
+          btn.disabled = true;
+          btn.textContent = "Syncing...";
+          try {
+            const { newEq, auditInfo } = await syncSingleTraderFromExplorer(trader, round, { reloadAfter: true });
+            const warnNote = auditInfo.flags.length ? ` | Peringatan: ${auditInfo.flags.join(", ")}` : "";
+            showToast(`${trader.handle} tersinkron: ${fmtUsd(newEq)}${warnNote}`);
+          } catch (err) {
+            console.error(err);
+            showToast(`Gagal sync ${trader.handle}: ${err.message || err}`);
+          }
+        });
+      });
+
+      // Simpan manual per peserta
       listEl.querySelectorAll(".btn-save-row").forEach((btn) => {
         btn.addEventListener("click", async () => {
           const card = btn.closest(".admin-card");
@@ -2520,6 +3034,7 @@
         });
       });
 
+      // Hapus peserta
       listEl.querySelectorAll(".btn-del-row").forEach((btn) => {
         btn.addEventListener("click", async () => {
           const card = btn.closest(".admin-card");
@@ -2532,6 +3047,8 @@
           try {
             const { error } = await sb.from("traders").delete().eq("id", id);
             if (error) throw error;
+            delete auditCache[id];
+            saveAuditCache();
             await loadFromSupabase({ refreshAdmin: true });
             showToast(`${trader.handle} dihapus permanen`);
           } catch (err) {
@@ -2540,6 +3057,45 @@
           }
         });
       });
+    }
+
+    function renderAdminPanel() {
+      const round = getRound();
+      if (!round || !currentUser) return;
+
+      const orderedRounds = getOrderedRounds();
+      const modalSel = document.getElementById("modalRoundSelect");
+      modalSel.innerHTML = orderedRounds.map((r) =>
+        `<option value="${esc(r.id)}" ${r.id === state.activeRound ? "selected" : ""}>${esc(r.label)}</option>`
+      ).join("");
+
+      const sortedForAdmin = round.traders.slice().sort((a, b) => b.equity - a.equity);
+
+      // Dropdown peserta di Tab Audit CSV
+      const auditSel = document.getElementById("auditTraderSelect");
+      const prevAuditVal = auditSel.value;
+      auditSel.innerHTML = `<option value="">-- Pilih Peserta (${round.label}) --</option>` +
+        sortedForAdmin.map((t) =>
+          `<option value="${esc(t.id)}" data-wallet="${esc(t.wallet)}">${esc(t.handle)} (${esc(shortWallet(t.wallet))})</option>`
+        ).join("");
+      if (prevAuditVal && Array.from(auditSel.options).some((o) => o.value === prevAuditVal)) {
+        auditSel.value = prevAuditVal;
+      }
+
+      // Label & kontrol opsi filter kick-off di Audit CSV (selalu terbuka)
+      const kickChk = document.getElementById("auditFilterKickoffCheck");
+      const kickLbl = document.getElementById("auditFilterKickoffLabel");
+      const customKickWrap = document.getElementById("auditCustomKickoffWrap");
+      kickChk.disabled = false;
+      if (round.startTime) {
+        kickLbl.textContent = `Hanya hitung transaksi setelah Kick-Off Ronde (${formatUnixTime(Math.floor(new Date(round.startTime).getTime() / 1000))})`;
+        customKickWrap.style.display = "none";
+      } else {
+        kickLbl.textContent = "Hanya hitung transaksi setelah waktu Kick-Off (pilih waktu uji di bawah):";
+        customKickWrap.style.display = kickChk.checked ? "flex" : "none";
+      }
+
+      renderAdminTraderCards();
 
       const teamSel = document.getElementById("newTeam");
       const prevTeamSel = teamSel.value;
@@ -2566,7 +3122,7 @@
 
       const hintEl = document.getElementById("startTimeSqlHint");
       if (!hasStartTimeColumn) {
-        hintEl.innerHTML = `<span style="color:var(--amber)">Catatan: jalankan 1 baris SQL <code>add column start_time</code> di Supabase agar jam kick-off kustom bisa disimpan (saat ini grafik tetap otomatis sejajar ke titik data terawal).</span>`;
+        hintEl.innerHTML = `<span style="color:var(--amber)">Catatan: jalankan 1 baris SQL <code>add column start_time</code> di Supabase agar jam kick-off kustom bisa disimpan.</span>`;
       } else {
         hintEl.textContent = "Semua garis Top 10 otomatis dimulai sejajar di waktu ini pada modal awal masing-masing (data tes sebelum kick-off tidak tampil di grafik).";
       }
@@ -2608,12 +3164,269 @@
     }
 
     // =========================================================================
+    // AUDIT CSV PARSER & VERIFIER (RFC-4180 QUOTED CSV + FILTER KICK-OFF)
+    // =========================================================================
+    function parseCsvLine(line) {
+      const result = [];
+      let current = "";
+      let inQuotes = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (inQuotes) {
+          if (ch === '"' && line[i + 1] === '"') {
+            current += '"';
+            i++;
+          } else if (ch === '"') {
+            inQuotes = false;
+          } else {
+            current += ch;
+          }
+        } else if (ch === '"') {
+          inQuotes = true;
+        } else if (ch === ",") {
+          result.push(current.trim());
+          current = "";
+        } else {
+          current += ch;
+        }
+      }
+      result.push(current.trim());
+      return result;
+    }
+
+    function parseAsterCsv(text, { minTimeMs = null } = {}) {
+      const cleanText = String(text || "").replace(/^\uFEFF/, "");
+      const lines = cleanText.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+      if (lines.length < 2) {
+        throw new Error("File CSV kosong atau tidak memiliki baris transaksi.");
+      }
+
+      const header = parseCsvLine(lines[0]).map((h) => h.toLowerCase());
+      const timeIdx = header.indexOf("time");
+      const typeIdx = header.indexOf("type");
+      const amountIdx = header.indexOf("amount");
+      if (typeIdx === -1 || amountIdx === -1) {
+        throw new Error("Format CSV tidak sesuai (kolom Type dan Amount tidak ditemukan).");
+      }
+
+      let netAster = 0;
+      let netUsdt = 0;
+      let commissionAster = 0;
+      let realizedPnlUsdt = 0;
+      let fundingUsdt = 0;
+      let rowCount = 0;
+      let skippedCount = 0;
+
+      for (let i = 1; i < lines.length; i++) {
+        const cols = parseCsvLine(lines[i]);
+        if (cols.length <= Math.max(typeIdx, amountIdx)) continue;
+
+        if (minTimeMs !== null && timeIdx !== -1 && cols[timeIdx]) {
+          const rowTimeMs = new Date(cols[timeIdx].replace(" ", "T")).getTime();
+          if (!isNaN(rowTimeMs) && rowTimeMs < minTimeMs) {
+            skippedCount++;
+            continue;
+          }
+        }
+
+        const rowType = cols[typeIdx];
+        const parts = cols[amountIdx].split(/\s+/);
+        const val = parseFloat(String(parts[0] || "").replace(/,/g, ""));
+        const asset = (parts[1] || "").toUpperCase();
+        if (isNaN(val)) continue;
+
+        rowCount++;
+        if (asset === "ASTER") {
+          netAster += val;
+          if (rowType.toLowerCase().includes("commission")) commissionAster += val;
+        } else if (asset === "USDT") {
+          netUsdt += val;
+          if (rowType.toLowerCase().includes("realized")) realizedPnlUsdt += val;
+          if (rowType.toLowerCase().includes("funding")) fundingUsdt += val;
+        }
+      }
+
+      return { rowCount, skippedCount, netAster, netUsdt, commissionAster, realizedPnlUsdt, fundingUsdt };
+    }
+
+    // =========================================================================
     // EVENT LISTENERS
     // =========================================================================
     document.getElementById("newTeamColor").innerHTML = buildColorOptionsHtml("#e0c184");
     document.getElementById("inlineTeamColor").innerHTML = buildColorOptionsHtml("#e0c184");
 
     document.getElementById("newTeam").addEventListener("change", toggleInlineNewTeamBox);
+    document.getElementById("adminSearchInput").addEventListener("input", renderAdminTraderCards);
+    document.getElementById("adminFilterSelect").addEventListener("change", renderAdminTraderCards);
+
+    document.getElementById("autoSyncIntervalSelect").addEventListener("change", (e) => {
+      const sec = Number(e.target.value) || 0;
+      setAutoSyncInterval(sec);
+      showToast(sec > 0 ? `Auto-Sync aktif tiap ${Math.round(sec / 60)} menit` : "Auto-Sync dimatikan");
+    });
+
+    document.getElementById("syncAllExplorerBtn").addEventListener("click", () => {
+      runBatchExplorerSync({ silent: false });
+    });
+
+    document.getElementById("auditTraderSelect").addEventListener("change", (e) => {
+      const opt = e.target.selectedOptions[0];
+      if (opt && opt.dataset.wallet) {
+        document.getElementById("auditWalletInput").value = opt.dataset.wallet;
+      }
+    });
+
+    document.getElementById("auditFilterKickoffCheck").addEventListener("change", (e) => {
+      const round = getRound();
+      document.getElementById("auditCustomKickoffWrap").style.display =
+        (e.target.checked && (!round || !round.startTime)) ? "flex" : "none";
+    });
+
+    document.getElementById("jumpToKickoffSettingsBtn").addEventListener("click", () => {
+      document.querySelector('[data-tab="tabSettings"]').click();
+      document.getElementById("setStartTime").focus();
+    });
+
+    // Jalankan Audit CSV vs Explorer
+    document.getElementById("runAuditCsvBtn").addEventListener("click", async () => {
+      const round = getRound();
+      const wallet = document.getElementById("auditWalletInput").value.trim();
+      const fileInput = document.getElementById("auditCsvFile");
+      const resultBox = document.getElementById("auditResultBox");
+      const btn = document.getElementById("runAuditCsvBtn");
+
+      if (!wallet) {
+        showToast("Pilih peserta atau masukkan alamat wallet 0x... terlebih dahulu");
+        return;
+      }
+      if (!fileInput.files || !fileInput.files.length) {
+        showToast("Unggah file Transaction history (.csv) terlebih dahulu");
+        return;
+      }
+
+      const customKickVal = document.getElementById("auditCustomKickoffInput").value;
+      const useKickoffFilter = document.getElementById("auditFilterKickoffCheck").checked;
+      let minTimeMs = null;
+      if (useKickoffFilter) {
+        if (round && round.startTime) {
+          minTimeMs = new Date(round.startTime).getTime();
+        } else if (customKickVal) {
+          minTimeMs = new Date(customKickVal).getTime();
+        } else {
+          showToast("Pilih tanggal & jam Kick-Off terlebih dahulu atau matikan centang filter");
+          return;
+        }
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Memverifikasi...";
+
+      try {
+        const csvText = await fileInput.files[0].text();
+        const csvStats = parseAsterCsv(csvText, { minTimeMs });
+        const liveDetails = await fetchAsterUserDetails(wallet);
+
+        const impliedStartAster = liveDetails.aster - csvStats.netAster;
+        const estFaucetClaims = Math.max(1, Math.round(impliedStartAster / FAUCET_ASTER_CAP));
+        const asterDeviation = Math.abs(impliedStartAster - FAUCET_ASTER_CAP);
+        const isCleanAster = asterDeviation <= 0.1;
+
+        // Perhitungan saldo USDT murni (standar 1x faucet = $1,000.00)
+        const fairRealizedUsdt = FAUCET_USDT_CAP + csvStats.netUsdt;
+        const extraFaucetUsdt = Math.max(0, (estFaucetClaims - 1) * FAUCET_USDT_CAP);
+        const fairTotalWithUpnl = liveDetails.usdt - extraFaucetUsdt;
+
+        const verdictHtml = isCleanAster
+          ? `<span class="ok-pill" style="font-size:11.5px;padding:4px 10px;">LOLOS AUDIT FAUCET (1x Klaim Valid)</span>`
+          : `<span class="warn-pill" style="font-size:11.5px;padding:4px 10px;margin-left:0;">TERINDIKASI MULTI-FAUCET (~${(impliedStartAster / FAUCET_ASTER_CAP).toFixed(2)}x Klaim)</span>`;
+
+        const matchedTrader = round
+          ? round.traders.find((t) => String(t.wallet || "").trim().toLowerCase() === wallet.toLowerCase())
+          : null;
+
+        const skipNote = csvStats.skippedCount > 0
+          ? ` &middot; ${csvStats.skippedCount} baris sebelum kick-off dilewati`
+          : "";
+
+        const extraFaucetNote = extraFaucetUsdt > 0
+          ? `<div style="margin-top:4px;color:var(--amber);">Kelebihan Modal Faucet: <strong>+${fmtUsd(extraFaucetUsdt)}</strong> (~${estFaucetClaims}x klaim)</div>`
+          : "";
+
+        const quickActionsHtml = matchedTrader
+          ? `
+            <div class="audit-actions-bar">
+              <span style="color:var(--muted);">Peserta terdaftar: <strong style="color:#fff;">${esc(matchedTrader.handle)}</strong> (Status saat ini: <strong id="auditLiveStatusText" style="color:var(--gold);">${esc(matchedTrader.status)}</strong>)</span>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button type="button" class="btn-mini audit-set-status" data-tid="${esc(matchedTrader.id)}" data-status="Active" style="color:var(--green);border-color:rgba(52,211,153,0.4);">Set Active</button>
+                <button type="button" class="btn-mini audit-set-status" data-tid="${esc(matchedTrader.id)}" data-status="Under Review" style="color:var(--amber);border-color:rgba(245,158,11,0.4);">Set Under Review</button>
+                <button type="button" class="btn-danger audit-set-status" data-tid="${esc(matchedTrader.id)}" data-status="Disqualified" style="padding:4px 9px;font-size:11px;">Set Disqualified</button>
+              </div>
+            </div>
+          `
+          : "";
+
+        resultBox.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding-bottom:10px;border-bottom:1px solid var(--border);">
+            <div>Wallet: <strong style="color:var(--gold)">${esc(shortWallet(wallet))}</strong> (${csvStats.rowCount} baris mutasi CSV${skipNote})</div>
+            ${verdictHtml}
+          </div>
+          <div class="audit-grid">
+            <div class="audit-metric">
+              <div style="color:var(--muted);font-size:10.5px;">AUDIT TOKEN ASTER (KOMISI)</div>
+              <div style="margin-top:4px;">Saldo Explorer: <strong>${liveDetails.aster.toFixed(6)} ASTER</strong></div>
+              <div>Total Komisi di CSV: <strong>${csvStats.commissionAster.toFixed(6)} ASTER</strong></div>
+              <div style="margin-top:4px;color:${isCleanAster ? "var(--green)" : "var(--amber)"};">
+                Modal Awal Terhitung: <strong>${impliedStartAster.toFixed(4)} ASTER</strong> (Standar: 1,000.0000)
+              </div>
+            </div>
+            <div class="audit-metric">
+              <div style="color:var(--muted);font-size:10.5px;">AUDIT USDT (PERBANDINGAN MODAL $1,000)</div>
+              <div style="margin-top:4px;">Saldo Explorer Sekarang (incl. uPnL): <strong>${fmtUsd(liveDetails.usdt)}</strong></div>
+              <div>Realized PnL: <strong>${csvStats.realizedPnlUsdt >= 0 ? "+" : ""}${csvStats.realizedPnlUsdt.toFixed(4)}</strong> &middot; Funding: <strong>${csvStats.fundingUsdt.toFixed(4)}</strong></div>
+              ${extraFaucetNote}
+              <div style="margin-top:6px;padding-top:6px;border-top:1px dashed var(--border);color:var(--green);">
+                Saldo Terealisasi Seharusnya ($1,000 + PnL): <strong>${fmtUsd(fairRealizedUsdt)}</strong>
+              </div>
+              <div style="margin-top:2px;color:var(--gold);">
+                Estimasi Equity Seharusnya (incl. uPnL): <strong>${fmtUsd(fairTotalWithUpnl)}</strong>
+              </div>
+            </div>
+          </div>
+          ${quickActionsHtml}
+        `;
+        resultBox.classList.add("show");
+
+        resultBox.querySelectorAll(".audit-set-status").forEach((actionBtn) => {
+          actionBtn.addEventListener("click", async () => {
+            const tid = actionBtn.dataset.tid;
+            const nextStatus = actionBtn.dataset.status;
+            if (!sb || !tid) return;
+            actionBtn.disabled = true;
+            try {
+              const { error } = await sb
+                .from("traders")
+                .update({ status: nextStatus, updated_at: new Date().toISOString() })
+                .eq("id", tid);
+              if (error) throw error;
+              const liveStatusEl = document.getElementById("auditLiveStatusText");
+              if (liveStatusEl) liveStatusEl.textContent = nextStatus;
+              await loadFromSupabase({ refreshAdmin: true });
+              showToast(`Status peserta diubah menjadi ${nextStatus}`);
+            } catch (err) {
+              showToast("Gagal mengubah status: " + (err.message || err));
+            } finally {
+              actionBtn.disabled = false;
+            }
+          });
+        });
+      } catch (err) {
+        console.error(err);
+        showToast("Gagal audit CSV: " + (err.message || err));
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Hitung & Verifikasi Audit Sekarang";
+      }
+    });
 
     document.getElementById("resetZoomBtn").addEventListener("click", () => {
       if (tvChart) tvChart.timeScale().fitContent();
@@ -2681,6 +3494,7 @@
     // Logout lokal
     document.getElementById("logoutBtn").addEventListener("click", async () => {
       if (!sb) return;
+      setAutoSyncInterval(0);
       await sb.auth.signOut({ scope: "local" });
       currentUser = null;
       updateAuthUI();
@@ -2724,7 +3538,7 @@
       });
     });
 
-    // Tambah Peserta Baru
+    // Tambah Peserta Baru (dengan cek duplikat wallet di ronde yang sama)
     document.getElementById("addTraderForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const round = getRound();
@@ -2735,7 +3549,14 @@
       const handle = handleRaw.startsWith("@") ? handleRaw : "@" + handleRaw;
       const wallet = document.getElementById("newWallet").value.trim();
       const selectedTeam = document.getElementById("newTeam").value;
-      const initial = parseFloat(document.getElementById("newInitial").value) || 1390;
+      const initial = parseFloat(document.getElementById("newInitial").value) || FAUCET_USDT_CAP;
+
+      const duplicate = round.traders.find((t) => String(t.wallet || "").trim().toLowerCase() === wallet.toLowerCase());
+      if (duplicate) {
+        showToast(`Alamat wallet ini sudah terdaftar atas nama ${duplicate.handle} di ${round.label}`);
+        return;
+      }
+
       const newId = "u_" + Date.now();
       const color = PALETTE[round.traders.length % PALETTE.length];
 
@@ -2784,7 +3605,6 @@
         });
         if (trErr) throw trErr;
 
-        // Rekam 1 titik awal; grafik otomatis menyejajarkan dengan waktu mulai ronde
         const { error: snapErr } = await sb.from("equity_snapshots").insert({
           trader_id: newId,
           recorded_at: new Date().toISOString(),
@@ -2793,7 +3613,7 @@
         if (snapErr) throw snapErr;
 
         e.target.reset();
-        document.getElementById("newInitial").value = "1390";
+        document.getElementById("newInitial").value = String(FAUCET_USDT_CAP);
         document.getElementById("inlineTeamMax").value = "4";
         document.getElementById("newTeam").value = "";
         toggleInlineNewTeamBox();
@@ -2863,7 +3683,7 @@
       const hours = parseFloat(document.getElementById("newRoundDuration").value) || 168;
       const minVol = parseFloat(document.getElementById("newRoundMinVol").value) || 25000;
       const announcement = document.getElementById("newRoundAnnouncement").value.trim()
-        || `Garuda Chain ID Trading Competition (${label}) Supported by Aster sedang berlangsung. Wajib 1x klaim faucet sebelum kick-off.`;
+        || `Garuda Chain ID Trading Competition (${label}) Supported by Aster sedang berlangsung. Wajib 1x klaim faucet (1,000 USDT + 1,000 ASTER) sebelum kick-off.`;
       const copyTeams = document.getElementById("copyTeamsCheck").checked;
       const makeDefault = document.getElementById("makeDefaultRoundCheck").checked;
 
@@ -2976,13 +3796,36 @@
         if (sErr) throw sErr;
 
         await loadFromSupabase({ refreshAdmin: true });
-        showToast("Pengaturan lomba & waktu mulai grafik tersimpan");
+        showToast("Pengaturan lomba tersimpan di cloud");
       } catch (err) {
         console.error(err);
         showToast("Gagal menyimpan pengaturan: " + (err.message || err));
       } finally {
         btn.disabled = false;
         btn.textContent = "Simpan Pengaturan ke Cloud";
+      }
+    });
+
+    // Set modal awal seluruh peserta di ronde aktif ke $1,000 USDT
+    document.getElementById("normalizeInitialBtn").addEventListener("click", async () => {
+      const round = getRound();
+      if (!round || !sb) return;
+      if (!confirm(`Ubah modal awal (Initial Equity) seluruh peserta di ${round.label} menjadi $1,000.00 USDT?`)) return;
+
+      const btn = document.getElementById("normalizeInitialBtn");
+      btn.disabled = true;
+      try {
+        const { error } = await sb
+          .from("traders")
+          .update({ initial_equity: FAUCET_USDT_CAP, updated_at: new Date().toISOString() })
+          .eq("round_id", round.id);
+        if (error) throw error;
+        await loadFromSupabase({ refreshAdmin: true });
+        showToast(`Modal awal semua peserta di ${round.label} diatur ke $1,000.00`);
+      } catch (err) {
+        showToast("Gagal memperbarui modal awal: " + (err.message || err));
+      } finally {
+        btn.disabled = false;
       }
     });
 
