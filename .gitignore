@@ -1,0 +1,16 @@
+# Catatan internal proyek (tidak dipublikasikan ke repo publik)
+PROJECT CONTEXT Garuda Chain ID —.md
+*PROJECT CONTEXT*.md
+
+# Environment & file kredensial lokal
+.env
+.env.*
+*.local
+user*.txt
+*secret*
+*credential*
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+node_modules/
