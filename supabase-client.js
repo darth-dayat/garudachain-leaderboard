@@ -2,6 +2,7 @@
   "use strict";
 
   const GC = (window.GC = window.GC || {});
+  let adminModalCloseTimer = null;
 
   // =========================================================================
   // KONFIGURASI SUPABASE & KONSTANTA APLIKASI
@@ -1386,6 +1387,47 @@
     nameInput.required = isNew;
   }
 
+  function openAdminModal() {
+    const modal = document.getElementById("adminModal");
+    if (!modal) return;
+    if (adminModalCloseTimer !== null) {
+      clearTimeout(adminModalCloseTimer);
+      adminModalCloseTimer = null;
+    }
+    if (modal.classList) {
+      modal.classList.remove("is-closing");
+      modal.classList.add("open");
+    }
+    if (runtime.currentUser) {
+      renderAdminPanel();
+      loadPendingRegistrations();
+    }
+  }
+
+  function closeAdminModal() {
+    const modal = document.getElementById("adminModal");
+    if (!modal || (modal.classList && !modal.classList.contains("open"))) return;
+    if (modal.classList) modal.classList.remove("open");
+
+    if (adminModalCloseTimer !== null) {
+      clearTimeout(adminModalCloseTimer);
+      adminModalCloseTimer = null;
+    }
+
+    const reduced = typeof window.matchMedia === "function"
+      && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced) {
+      if (modal.classList) modal.classList.remove("is-closing");
+      return;
+    }
+
+    if (modal.classList) modal.classList.add("is-closing");
+    adminModalCloseTimer = setTimeout(() => {
+      if (modal.classList) modal.classList.remove("is-closing");
+      adminModalCloseTimer = null;
+    }, 210);
+  }
+
   function initAdminUI() {
     document.getElementById("newTeamColor").innerHTML = buildColorOptionsHtml("#e0c184");
     document.getElementById("inlineTeamColor").innerHTML = buildColorOptionsHtml("#e0c184");
@@ -1401,18 +1443,12 @@
     });
 
     const modal = document.getElementById("adminModal");
-    document.getElementById("openAdminBtn").addEventListener("click", () => {
-      modal.classList.add("open");
-      if (runtime.currentUser) {
-        renderAdminPanel();
-        loadPendingRegistrations();
-      }
-    });
-    document.getElementById("closeAdminBtn").addEventListener("click", () => modal.classList.remove("open"));
-    modal.addEventListener("click", (e) => { if (e.target === modal) modal.classList.remove("open"); });
+    document.getElementById("openAdminBtn").addEventListener("click", openAdminModal);
+    document.getElementById("closeAdminBtn").addEventListener("click", closeAdminModal);
+    modal.addEventListener("click", (e) => { if (e.target === modal) closeAdminModal(); });
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape" && modal.classList.contains("open")) {
-        modal.classList.remove("open");
+        closeAdminModal();
       }
     });
 
@@ -1859,6 +1895,8 @@
     updateTraderStatus
   };
   GC.admin = {
+    openAdminModal,
+    closeAdminModal,
     renderQueueAdmin,
     renderTeamsManageAdmin,
     renderRoundsManageAdmin,

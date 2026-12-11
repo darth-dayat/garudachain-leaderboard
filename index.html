@@ -79,98 +79,103 @@
       </div>
     </div>
 
-    <!-- Announcement Banner -->
-    <div class="banner reveal-stagger" style="--stagger:2;">
-      <span class="banner-tag">Notice</span>
-      <span id="announcementText">Memuat data kompetisi dari Supabase...</span>
+    <!-- Round-Scoped Leaderboard Stage (Directional Slide Transition Container) -->
+    <div class="round-stage" id="roundStage">
+      <div class="round-stage-inner" id="roundStageInner">
+        <!-- Announcement Banner -->
+        <div class="banner reveal-stagger" style="--stagger:2;">
+          <span class="banner-tag">Notice</span>
+          <span id="announcementText">Memuat data kompetisi dari Supabase...</span>
+        </div>
+
+        <!-- Summary Cards -->
+        <section class="stats-grid reveal-stagger" style="--stagger:3;">
+          <div class="stat-card">
+            <div class="stat-label">Entrants</div>
+            <div class="stat-value gold-val" id="entrantsCount">--</div>
+            <div class="stat-sub">Active verified traders</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Time Left</div>
+            <div class="stat-value" id="countdownText">--:--:--</div>
+            <div class="stat-sub" id="roundStatusSub">Connecting...</div>
+          </div>
+        </section>
+
+        <!-- Equity Top 10 Chart -->
+        <section class="panel reveal-stagger" style="--stagger:4;">
+          <div class="panel-header">
+            <div class="panel-title">
+              <span>Equity &middot; top 10</span>
+              <span class="kickoff-pill" id="chartStartBadge" style="display:none;"></span>
+            </div>
+            <div class="chart-actions">
+              <span class="panel-hint">Klik tag untuk fokus (klik lagi untuk normal) &middot; Scroll untuk zoom</span>
+              <button class="btn-mini" id="resetZoomBtn">Reset Zoom</button>
+            </div>
+          </div>
+          <div class="trader-tags" id="chartTags"></div>
+          <div class="chart-meta">
+            <span id="crosshairReadout">Arahkan kursor ke grafik untuk melihat waktu &amp; nilai equity</span>
+            <span id="focusIndicator"></span>
+          </div>
+          <div class="chart-wrap" id="chartContainer"></div>
+        </section>
+
+        <!-- Teams Table -->
+        <section class="panel reveal-stagger" id="teamsPanel" style="--stagger:5;">
+          <div class="panel-header">
+            <div class="panel-title">Teams <span id="teamsCountBadge" style="font-family:var(--mono);font-size:12px;color:var(--muted);font-weight:400;"></span></div>
+            <div class="panel-hint" id="teamVolLabel">Minimum volume: $25,000</div>
+          </div>
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Team</th>
+                  <th id="thMinVol">Volume (min $25,000)</th>
+                  <th class="num">Equity</th>
+                  <th class="num">Multiple</th>
+                </tr>
+              </thead>
+              <tbody id="teamsBody">
+                <tr class="shimmer-row"><td colspan="5"><span class="shimmer-bar" style="width:64%;"></span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Individual Solo Traders Table -->
+        <section class="panel reveal-stagger" id="leaderboard-table" style="--stagger:6;">
+          <div class="panel-header">
+            <div class="panel-title">Traders (Solo) <span id="tradersCountBadge" style="font-family:var(--mono);font-size:12px;color:var(--muted);font-weight:400;"></span></div>
+            <div class="panel-hint">Klik baris Top 10 untuk fokus di grafik &middot; Klik alamat 0x... untuk cek Explorer</div>
+          </div>
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>&plusmn;</th>
+                  <th>Trader</th>
+                  <th class="num">Equity (USDT)</th>
+                  <th class="num">ROI</th>
+                  <th class="num">Open</th>
+                  <th class="num">Privacy</th>
+                  <th class="num">Status</th>
+                </tr>
+              </thead>
+              <tbody id="tradersBody">
+                <tr class="shimmer-row"><td colspan="8"><span class="shimmer-bar" style="width:78%;"></span></td></tr>
+                <tr class="shimmer-row"><td colspan="8"><span class="shimmer-bar" style="width:62%;"></span></td></tr>
+                <tr class="shimmer-row"><td colspan="8"><span class="shimmer-bar" style="width:70%;"></span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
     </div>
-
-    <!-- Summary Cards -->
-    <section class="stats-grid reveal-stagger" style="--stagger:3;">
-      <div class="stat-card">
-        <div class="stat-label">Entrants</div>
-        <div class="stat-value gold-val" id="entrantsCount">--</div>
-        <div class="stat-sub">Active verified traders</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-label">Time Left</div>
-        <div class="stat-value" id="countdownText">--:--:--</div>
-        <div class="stat-sub" id="roundStatusSub">Connecting...</div>
-      </div>
-    </section>
-
-    <!-- Equity Top 10 Chart -->
-    <section class="panel reveal-stagger" style="--stagger:4;">
-      <div class="panel-header">
-        <div class="panel-title">
-          <span>Equity &middot; top 10</span>
-          <span class="kickoff-pill" id="chartStartBadge" style="display:none;"></span>
-        </div>
-        <div class="chart-actions">
-          <span class="panel-hint">Klik tag untuk fokus (klik lagi untuk normal) &middot; Scroll untuk zoom</span>
-          <button class="btn-mini" id="resetZoomBtn">Reset Zoom</button>
-        </div>
-      </div>
-      <div class="trader-tags" id="chartTags"></div>
-      <div class="chart-meta">
-        <span id="crosshairReadout">Arahkan kursor ke grafik untuk melihat waktu &amp; nilai equity</span>
-        <span id="focusIndicator"></span>
-      </div>
-      <div class="chart-wrap" id="chartContainer"></div>
-    </section>
-
-    <!-- Teams Table -->
-    <section class="panel reveal-stagger" id="teamsPanel" style="--stagger:5;">
-      <div class="panel-header">
-        <div class="panel-title">Teams <span id="teamsCountBadge" style="font-family:var(--mono);font-size:12px;color:var(--muted);font-weight:400;"></span></div>
-        <div class="panel-hint" id="teamVolLabel">Minimum volume: $25,000</div>
-      </div>
-      <div class="table-scroll">
-        <table>
-          <thead>
-            <tr>
-              <th>#</th>
-              <th>Team</th>
-              <th id="thMinVol">Volume (min $25,000)</th>
-              <th class="num">Equity</th>
-              <th class="num">Multiple</th>
-            </tr>
-          </thead>
-          <tbody id="teamsBody">
-            <tr class="shimmer-row"><td colspan="5"><span class="shimmer-bar" style="width:64%;"></span></td></tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-
-    <!-- Individual Solo Traders Table -->
-    <section class="panel reveal-stagger" id="leaderboard-table" style="--stagger:6;">
-      <div class="panel-header">
-        <div class="panel-title">Traders (Solo) <span id="tradersCountBadge" style="font-family:var(--mono);font-size:12px;color:var(--muted);font-weight:400;"></span></div>
-        <div class="panel-hint">Klik baris Top 10 untuk fokus di grafik &middot; Klik alamat 0x... untuk cek Explorer</div>
-      </div>
-      <div class="table-scroll">
-        <table>
-          <thead>
-            <tr>
-              <th>#</th>
-              <th>&plusmn;</th>
-              <th>Trader</th>
-              <th class="num">Equity (USDT)</th>
-              <th class="num">ROI</th>
-              <th class="num">Open</th>
-              <th class="num">Privacy</th>
-              <th class="num">Status</th>
-            </tr>
-          </thead>
-          <tbody id="tradersBody">
-            <tr class="shimmer-row"><td colspan="8"><span class="shimmer-bar" style="width:78%;"></span></td></tr>
-            <tr class="shimmer-row"><td colspan="8"><span class="shimmer-bar" style="width:62%;"></span></td></tr>
-            <tr class="shimmer-row"><td colspan="8"><span class="shimmer-bar" style="width:70%;"></span></td></tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
 
     <!-- Footer -->
     <footer class="footer reveal-stagger" style="--stagger:7;">
@@ -655,21 +660,148 @@
         }
       }
 
+      let roundSwitcherSignature = "";
+      let roundTransitionToken = 0;
+      let roundTransitionTimer = null;
+      let roundCleanupTimer = null;
+      let roundTransitionRaf = null;
+
+      function syncRoundSwitcherVisual() {
+        const wrap = document.getElementById("roundSwitcher");
+        if (!wrap) return;
+        const btns = Array.from(wrap.querySelectorAll("button[data-round]") || []);
+        let activeBtn = null;
+        btns.forEach((btn) => {
+          const isActive = btn.dataset.round === GC.state.activeRound;
+          if (btn.classList) btn.classList.toggle("active", isActive);
+          if (isActive) activeBtn = btn;
+        });
+
+        const thumb = typeof wrap.querySelector === "function" ? wrap.querySelector(".seg-thumb") : null;
+        if (!thumb) return;
+        if (activeBtn && typeof activeBtn.offsetWidth === "number" && activeBtn.offsetWidth > 0) {
+          if (wrap.classList) wrap.classList.add("has-thumb");
+          thumb.style.width = `${activeBtn.offsetWidth}px`;
+          thumb.style.height = `${activeBtn.offsetHeight}px`;
+          thumb.style.transform = `translate3d(${activeBtn.offsetLeft}px, ${activeBtn.offsetTop}px, 0)`;
+          thumb.style.opacity = "1";
+        } else {
+          if (wrap.classList) wrap.classList.remove("has-thumb");
+          thumb.style.opacity = "0";
+        }
+      }
+
       function renderRoundSwitcher() {
         const { esc, getOrderedRounds } = GC.utils;
         const wrap = document.getElementById("roundSwitcher");
+        if (!wrap) return;
         const list = getOrderedRounds();
-        wrap.innerHTML = list.map((r) => `
-          <button class="seg-btn ${r.id === GC.state.activeRound ? "active" : ""}" data-round="${esc(r.id)}">${esc(r.label)}</button>
-        `).join("");
+        const sig = list.map((r) => `${r.id}:${r.label}`).join("|");
 
-        wrap.querySelectorAll("button").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            GC.state.activeRound = btn.dataset.round;
-            GC.runtime.lockedTraderId = null;
-            renderAll({ refreshAdmin: true });
+        if (sig !== roundSwitcherSignature) {
+          roundSwitcherSignature = sig;
+          wrap.innerHTML = `<span class="seg-thumb" aria-hidden="true"></span>` + list.map((r) => `
+            <button class="seg-btn ${r.id === GC.state.activeRound ? "active" : ""}" data-round="${esc(r.id)}">${esc(r.label)}</button>
+          `).join("");
+
+          wrap.querySelectorAll("button[data-round]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              switchRoundWithTransition(btn.dataset.round);
+            });
           });
-        });
+        }
+
+        syncRoundSwitcherVisual();
+      }
+
+      function switchRoundWithTransition(nextRoundId) {
+        const ordered = GC.utils.getOrderedRounds();
+        const prevIndex = ordered.findIndex((r) => r.id === GC.state.activeRound);
+        const nextIndex = ordered.findIndex((r) => r.id === nextRoundId);
+        if (nextIndex === -1 || nextRoundId === GC.state.activeRound) return false;
+
+        const direction = prevIndex === -1 || nextIndex > prevIndex ? "forward" : "backward";
+        const token = ++roundTransitionToken;
+
+        if (roundTransitionTimer !== null) {
+          clearTimeout(roundTransitionTimer);
+          roundTransitionTimer = null;
+        }
+        if (roundCleanupTimer !== null) {
+          clearTimeout(roundCleanupTimer);
+          roundCleanupTimer = null;
+        }
+        if (roundTransitionRaf !== null && typeof window.cancelAnimationFrame === "function") {
+          window.cancelAnimationFrame(roundTransitionRaf);
+          roundTransitionRaf = null;
+        }
+
+        GC.state.activeRound = nextRoundId;
+        GC.runtime.lockedTraderId = null;
+        syncRoundSwitcherVisual();
+
+        const stage = document.getElementById("roundStage");
+        const stageInner = document.getElementById("roundStageInner");
+        const reduced = typeof window.matchMedia === "function"
+          && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+        if (reduced || !stageInner || typeof window.requestAnimationFrame !== "function") {
+          if (stageInner) {
+            stageInner.style.transition = "";
+            stageInner.style.transform = "";
+            stageInner.style.opacity = "";
+          }
+          if (stage && stage.classList) stage.classList.remove("is-transitioning");
+          renderAll({ refreshAdmin: true });
+          return { direction, animated: false };
+        }
+
+        if (stage && stage.classList) stage.classList.add("is-transitioning");
+        const exitX = direction === "forward" ? -30 : 30;
+        const enterX = direction === "forward" ? 32 : -32;
+
+        stageInner.style.transition = "transform 130ms cubic-bezier(0.4, 0, 1, 1), opacity 120ms ease-out";
+        stageInner.style.transform = `translate3d(${exitX}px, 0, 0)`;
+        stageInner.style.opacity = "0";
+
+        roundTransitionTimer = setTimeout(() => {
+          roundTransitionTimer = null;
+          if (token !== roundTransitionToken) return;
+
+          renderAll({ refreshAdmin: true });
+          stageInner.style.transition = "none";
+          stageInner.style.transform = `translate3d(${enterX}px, 0, 0)`;
+          stageInner.style.opacity = "0";
+          void stageInner.offsetWidth;
+
+          roundTransitionRaf = window.requestAnimationFrame(() => {
+            roundTransitionRaf = null;
+            if (token !== roundTransitionToken) return;
+
+            stageInner.style.transition = "transform 290ms cubic-bezier(0.22, 1, 0.36, 1), opacity 240ms cubic-bezier(0.22, 1, 0.36, 1)";
+            stageInner.style.transform = "translate3d(0, 0, 0)";
+            stageInner.style.opacity = "1";
+
+            roundCleanupTimer = setTimeout(() => {
+              roundCleanupTimer = null;
+              if (token !== roundTransitionToken) return;
+              stageInner.style.transition = "";
+              stageInner.style.transform = "";
+              stageInner.style.opacity = "";
+              if (stage && stage.classList) stage.classList.remove("is-transitioning");
+            }, 310);
+          });
+        }, 130);
+
+        return { direction, animated: true };
+      }
+
+      if (typeof window.addEventListener === "function") {
+        let roundThumbResizeTimer = null;
+        window.addEventListener("resize", () => {
+          clearTimeout(roundThumbResizeTimer);
+          roundThumbResizeTimer = setTimeout(syncRoundSwitcherVisual, 60);
+        }, { passive: true });
       }
 
       function updateCountdown() {
@@ -1289,6 +1421,7 @@
         renderTradersTable,
         resetValueFlashTracking,
         smoothScrollTo,
+        switchRoundWithTransition,
         renderAll
       };
 
