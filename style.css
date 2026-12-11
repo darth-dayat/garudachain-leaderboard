@@ -711,6 +711,42 @@ a.wallet-mini:hover {
   white-space: nowrap;
 }
 
+.privacy-history-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 99px;
+  background: rgba(245, 158, 11, 0.12);
+  color: #fcd34d;
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  white-space: nowrap;
+}
+
+.privacy-clean-pill {
+  display: inline-block;
+  font-size: 10.5px;
+  padding: 2px 7px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--muted);
+  border: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+.privacy-sub {
+  display: block;
+  font-size: 10px;
+  color: #c084fc;
+  margin-top: 2px;
+}
+
+.privacy-col {
+  min-width: 112px;
+}
+
 .default-pill {
   display: inline-block;
   font-size: 10px;

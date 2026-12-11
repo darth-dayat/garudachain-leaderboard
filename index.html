@@ -66,7 +66,7 @@
       <div>
         <h2 class="page-title">Competition Leaderboard</h2>
         <p class="page-desc">
-          Ranked by Aster Testnet USDT equity — wallet USDT balance plus unrealised P&amp;L across active markets. Accounts marked Under Review or Disqualified are excluded from the chart and placed below active rankings.
+          Ranked by Aster Testnet Explorer USDT equity (`balanceDetails.USDT` — live account USDT balance; includes open-market changes when visible and hides balances when Account Privacy is enabled). Accounts marked Under Review or Disqualified are excluded from the chart and placed below active rankings.
         </p>
       </div>
       <div class="controls">
@@ -157,6 +157,7 @@
               <th class="num">Equity (USDT)</th>
               <th class="num">ROI</th>
               <th class="num">Open</th>
+              <th class="num">Privacy</th>
               <th class="num">Status</th>
             </tr>
           </thead>
@@ -249,10 +250,10 @@
           <div class="sync-toolbar">
             <div>
               <div style="font-family:var(--mono);font-size:12.5px;font-weight:700;color:var(--gold);">
-                Aster DEX RPC + Explorer Live Sync (Total Account Equity)
+                Aster Testnet Explorer Live Sync (USDT &amp; Privacy Guard)
               </div>
               <div id="syncProgressText" style="font-family:var(--mono);font-size:11px;color:var(--muted);margin-top:2px;">
-                Tarik Total Account Equity USDT (Wallet + Unrealized PnL), deteksi Privacy Mode, &amp; pantau token ASTER (&gt; 1,000 = indikasi multi-faucet).
+                Tarik Equity USDT terbaru dari Aster Explorer, pantau transaksi ChangePrivacyMode, &amp; cek token ASTER (&gt; 1,000 = indikasi multi-faucet).
               </div>
             </div>
             <div class="sync-toolbar-actions">
@@ -979,18 +980,29 @@
 
         const teamMap = Object.fromEntries(round.teams.map((t) => [t.id, t]));
         const tbody = document.getElementById("tradersBody");
-        const renderPrivacyBadgeHtml = (trader) => {
+        const renderPrivacyCellHtml = (trader) => {
           const cached = GC.aster && typeof GC.aster.getAuditCache === "function"
             ? GC.aster.getAuditCache(trader.id)
             : null;
-          const isPrivacy = Boolean(trader.privacyMode || (cached && cached.privacyModeActive));
-          return isPrivacy
-            ? `<span class="privacy-pill" title="API Aster DEX menolak pembacaan saldo karena Privacy Mode aktif">Privacy Mode Active</span>`
-            : "";
+          const priv = GC.aster && typeof GC.aster.getPrivacySummary === "function"
+            ? GC.aster.getPrivacySummary(trader)
+            : {
+              active: Boolean(trader.privacyMode || (cached && cached.privacyModeActive)),
+              changeCount: Math.max(Number(trader.privacyChanges || 0), Number((cached && cached.privacyChangeCount) || 0)),
+              reason: (cached && cached.privacyReason) || null
+            };
+          if (priv.active) {
+            const subHtml = priv.changeCount > 0 ? `<span class="privacy-sub">${priv.changeCount}x ganti</span>` : "";
+            return `<span class="privacy-pill" title="${esc(priv.reason || "Account Privacy aktif di Aster Testnet — saldo disembunyikan")}">Privacy Mode Active</span>${subHtml}`;
+          }
+          if (priv.changeCount > 0) {
+            return `<span class="privacy-history-pill" title="Riwayat transaksi ChangePrivacyMode terdeteksi di Aster Explorer">Diubah ${priv.changeCount}x</span>`;
+          }
+          return `<span class="privacy-clean-pill">Public</span>`;
         };
 
         if (!activeTraders.length && !reviewTraders.length && !dqTraders.length) {
-          tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:18px;">Belum ada peserta di ronde ini. Tambahkan lewat Genesis Crew Panel &rarr; Antrean GForm atau Tambah Manual.</td></tr>`;
+          tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:18px;">Belum ada peserta di ronde ini. Tambahkan lewat Genesis Crew Panel &rarr; Antrean GForm atau Tambah Manual.</td></tr>`;
           return;
         }
 
@@ -1019,13 +1031,13 @@
                   <span class="avatar" style="background:${esc(safeColor)}">${esc(initials)}</span>
                   <span style="font-weight:600;color:#fff;">${esc(t.handle)}</span>
                   ${team ? `<span class="team-badge" style="color:${esc(sanitizeHexColor(team.color))}">${esc(team.name)}</span>` : ""}
-                  ${renderPrivacyBadgeHtml(t)}
                   ${renderWalletHtml(t.wallet)}
                 </div>
               </td>
               <td class="num" style="font-weight:700;color:#fff;">${fmtUsd(t.equity)}</td>
               <td class="num ${roiCls}">${roi >= 0 ? "+" : ""}${roi.toFixed(2)}%</td>
               <td class="num" style="color:var(--muted);">${Number(t.openPositions || 0)}</td>
+              <td class="num privacy-col">${renderPrivacyCellHtml(t)}</td>
               <td class="num"><span class="status-pill">${esc(t.status)}</span></td>
             </tr>
           `;
@@ -1035,7 +1047,7 @@
         if (reviewTraders.length) {
           reviewSection += `
             <tr class="review-divider">
-              <td colspan="7">Under Review — Sedang Diaudit Genesis Crew (Sementara Tidak Masuk Grafik)</td>
+              <td colspan="8">Under Review — Sedang Diaudit Genesis Crew (Sementara Tidak Masuk Grafik)</td>
             </tr>
           `;
           reviewSection += reviewTraders.map((t) => {
@@ -1054,13 +1066,13 @@
                     <span class="avatar" style="background:#3a2d14;color:#fcd34d;">${esc(initials)}</span>
                     <span style="font-weight:600;color:#eceae4;">${esc(t.handle)}</span>
                     ${team ? `<span class="team-badge" style="color:var(--muted)">${esc(team.name)}</span>` : ""}
-                    ${renderPrivacyBadgeHtml(t)}
                     ${renderWalletHtml(t.wallet)}
                   </div>
                 </td>
                 <td class="num" style="color:#eceae4;">${fmtUsd(t.equity)}</td>
                 <td class="num ${roiCls}">${roi >= 0 ? "+" : ""}${roi.toFixed(2)}%</td>
                 <td class="num" style="color:var(--muted);">${Number(t.openPositions || 0)}</td>
+                <td class="num privacy-col">${renderPrivacyCellHtml(t)}</td>
                 <td class="num"><span class="status-review">Under Review</span></td>
               </tr>
             `;
@@ -1071,7 +1083,7 @@
         if (dqTraders.length) {
           dqSection += `
             <tr class="dq-divider">
-              <td colspan="7">Disqualified — Tidak Masuk Peringkat &amp; Tidak Dihitung ke Tim</td>
+              <td colspan="8">Disqualified — Tidak Masuk Peringkat &amp; Tidak Dihitung ke Tim</td>
             </tr>
           `;
           dqSection += dqTraders.map((t) => {
@@ -1090,13 +1102,13 @@
                     <span class="avatar" style="background:#3a2022;color:#fca5a5;">${esc(initials)}</span>
                     <span style="font-weight:600;color:#d6d3cb;text-decoration:line-through;">${esc(t.handle)}</span>
                     ${team ? `<span class="team-badge" style="color:var(--muted)">${esc(team.name)}</span>` : ""}
-                    ${renderPrivacyBadgeHtml(t)}
                     ${renderWalletHtml(t.wallet)}
                   </div>
                 </td>
                 <td class="num" style="color:#d6d3cb;">${fmtUsd(t.equity)}</td>
                 <td class="num ${roiCls}">${roi >= 0 ? "+" : ""}${roi.toFixed(2)}%</td>
                 <td class="num" style="color:var(--muted);">${Number(t.openPositions || 0)}</td>
+                <td class="num privacy-col">${renderPrivacyCellHtml(t)}</td>
                 <td class="num"><span class="status-dq">Disqualified</span></td>
               </tr>
             `;

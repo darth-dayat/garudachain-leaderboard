@@ -225,25 +225,66 @@
     return norm === "enabled" || norm === "true" || norm === "active" || norm === "on" || norm === "private" || norm === "shielded";
   }
 
-  function detectPrivacyMode(txs) {
-    const privacyTxs = (Array.isArray(txs) ? txs : []).filter(
-      (x) => String(x.action || "").toLowerCase() === "changeprivacymode"
+  function sortTxsDescending(txs) {
+    return (Array.isArray(txs) ? txs : []).slice().sort((a, b) => {
+      const ba = Number(a && a.blockNumber || 0);
+      const bb = Number(b && b.blockNumber || 0);
+      if (bb !== ba) return bb - ba;
+      return Number(b && b.timestamp || 0) - Number(a && a.timestamp || 0);
+    });
+  }
+
+  function detectPrivacyMode(txs, prevCache = null) {
+    const sortedTxs = sortTxsDescending(txs);
+    const privacyTxs = sortedTxs.filter(
+      (x) => String(x && x.action || "").toLowerCase() === "changeprivacymode"
     );
-    if (!privacyTxs.length) {
-      return { detected: false, count: 0, isEnabled: false, flag: null };
+
+    const hashSet = new Set(
+      prevCache && Array.isArray(prevCache.privacyTxHashes)
+        ? prevCache.privacyTxHashes.filter(Boolean)
+        : []
+    );
+    privacyTxs.forEach((x) => {
+      if (x && x.hash) hashSet.add(String(x.hash));
+    });
+
+    const totalCount = Math.max(hashSet.size, privacyTxs.length);
+    if (!privacyTxs.length && totalCount === 0) {
+      return {
+        detected: false,
+        count: 0,
+        windowCount: 0,
+        isEnabled: false,
+        latestTimestamp: null,
+        hashes: [],
+        flag: null
+      };
     }
 
-    const latestPriv = privacyTxs[0];
+    const latestPriv = privacyTxs[0] || null;
     const dataObj = latestPriv && latestPriv.data;
-    const statusRaw = (dataObj && dataObj.isPrivacy !== undefined)
-      ? dataObj.isPrivacy
-      : ((dataObj && (dataObj.status || dataObj.privacy || dataObj.enabled))
-        || latestPriv.status
-        || "");
-    const isEnabled = isPrivacyEnabledValue(statusRaw);
-    const flag = isEnabled ? "Privacy Mode Active" : `PrivacyMode diubah (${privacyTxs.length}x)`;
+    const statusRaw = latestPriv
+      ? ((dataObj && dataObj.isPrivacy !== undefined)
+        ? dataObj.isPrivacy
+        : ((dataObj && (dataObj.status || dataObj.privacy || dataObj.enabled))
+          || latestPriv.status
+          || ""))
+      : "";
+    const isEnabled = latestPriv ? isPrivacyEnabledValue(statusRaw) : false;
+    const flag = isEnabled
+      ? `Privacy Mode Active (${totalCount}x)`
+      : `PrivacyMode diubah (${totalCount}x)`;
 
-    return { detected: true, count: privacyTxs.length, isEnabled, flag };
+    return {
+      detected: true,
+      count: totalCount,
+      windowCount: privacyTxs.length,
+      isEnabled,
+      latestTimestamp: latestPriv && latestPriv.timestamp ? Number(latestPriv.timestamp) : null,
+      hashes: Array.from(hashSet),
+      flag
+    };
   }
 
   // =========================================================================
@@ -377,6 +418,7 @@
       res = await fetch(GC.config.ASTER_EXPLORER_API, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        cache: "no-store",
         body: JSON.stringify({ type: "userDetails", user: cleanWallet }),
         signal: controller ? controller.signal : undefined
       });
@@ -410,8 +452,25 @@
     if (data && (isPrivacyEnabledValue(data.isPrivacy) || isPrivacyEnabledValue(data.accountPrivacy))) {
       throw new AsterPrivacyModeError("Privacy Mode aktif di Aster Testnet");
     }
+
+    const txs = sortTxsDescending(Array.isArray(data && data.txs) ? data.txs : []);
     if (!data || !data.balanceDetails) {
-      throw new Error("Wallet tidak ditemukan di Aster Explorer");
+      if (txs.length > 0) {
+        return {
+          accountPrivacyActive: true,
+          privacyReason: "Account Privacy aktif di Aster Explorer (balanceDetails disembunyikan; butuh Viewer Pass)",
+          usdt: null,
+          usdtExact: null,
+          aster: null,
+          stake: 0,
+          pendingDep: 0,
+          txs,
+          positions: [],
+          openPositions: null,
+          unrealizedPnlUsdt: null
+        };
+      }
+      throw new Error("Wallet tidak ditemukan / belum bertransaksi di Aster Explorer");
     }
 
     const usdtExact = normalizeDecimalString(data.balanceDetails.USDT ?? "0");
@@ -419,7 +478,6 @@
     const aster = Number(data.balanceDetails.ASTER || 0);
     const stake = Number((data.staking && data.staking.totalStake) || 0);
     const pendingDep = Number((data.staking && data.staking.totalPendingDeposits) || 0);
-    const txs = Array.isArray(data.txs) ? data.txs : [];
     const positions = Array.isArray(data.positions) ? data.positions : [];
 
     const scale = getDecimalScale();
@@ -439,7 +497,18 @@
       ? roundUsdt(sumDecimals(upnlValues, scale).exact)
       : null;
 
-    return { usdt, usdtExact, aster, stake, pendingDep, txs, positions, openPositions, unrealizedPnlUsdt };
+    return {
+      accountPrivacyActive: false,
+      usdt,
+      usdtExact,
+      aster,
+      stake,
+      pendingDep,
+      txs,
+      positions,
+      openPositions,
+      unrealizedPnlUsdt
+    };
   }
 
   // =========================================================================
@@ -477,10 +546,10 @@
       }
 
       const explorerPrivacy = detectPrivacyMode(explorer.txs);
-      if (explorerPrivacy.isEnabled) {
+      if (explorer.accountPrivacyActive || explorerPrivacy.isEnabled) {
         return {
           privacyModeActive: true,
-          privacyReason: "Privacy Mode aktif (ChangePrivacyMode: isPrivacy = true pada Aster Testnet)",
+          privacyReason: explorer.privacyReason || "Privacy Mode aktif (ChangePrivacyMode: isPrivacy = true pada Aster Testnet)",
           usdtSource: "privacy_blocked",
           usdt: null,
           walletBalanceUsdt: null,
@@ -490,7 +559,8 @@
           stake: explorer.stake,
           pendingDep: explorer.pendingDep,
           txs: explorer.txs,
-          explorerUsdt: explorer.usdt
+          positions: [],
+          explorerUsdt: null
         };
       }
 
@@ -503,6 +573,7 @@
         walletBalanceUsdt: explorer.usdt,
         unrealizedPnlUsdt: explorer.unrealizedPnlUsdt,
         openPositions: explorer.openPositions,
+        positions: explorer.positions || [],
         aster: explorer.aster,
         stake: explorer.stake,
         pendingDep: explorer.pendingDep,
@@ -620,37 +691,51 @@
   }
 
   function evaluateExplorerAudit(trader, details) {
-    const flags = [];
+    const faucetFlags = [];
     const prev = auditCache[trader.id];
     const asterCap = GC.config.FAUCET_ASTER_CAP;
 
     if (typeof details.aster === "number") {
       if (details.aster > asterCap + 0.05) {
         const estFaucet = (details.aster / asterCap).toFixed(1);
-        flags.push(`ASTER ${details.aster.toFixed(2)} (~${estFaucet}x Faucet)`);
+        faucetFlags.push(`ASTER ${details.aster.toFixed(2)} (~${estFaucet}x Faucet)`);
       } else if (prev && typeof prev.aster === "number" && details.aster > prev.aster + 0.05) {
-        flags.push(`ASTER Naik +${(details.aster - prev.aster).toFixed(2)}`);
+        faucetFlags.push(`ASTER Naik +${(details.aster - prev.aster).toFixed(2)}`);
       }
     }
 
+    const txs = sortTxsDescending(details.txs);
+    const faucetTxs = txs.filter((x) => /faucet|claim/i.test(String(x && x.action || "")));
+    if (faucetTxs.length > 1) {
+      faucetFlags.push(`Tx Faucet: ${faucetTxs.length}x`);
+    }
+
     if ((details.stake || 0) > 0 || (details.pendingDep || 0) > 0) {
-      flags.push("Staking Aktif");
+      faucetFlags.push("Staking Aktif");
     }
 
-    const privacy = detectPrivacyMode(details.txs);
-    if (privacy.detected && privacy.flag) {
-      flags.push(privacy.flag);
-    }
-    if (details.privacyModeActive && !flags.some((f) => /privacy/i.test(f))) {
-      flags.push("Privacy Mode Active");
+    const privacy = detectPrivacyMode(txs, prev);
+    const privacyModeActive = Boolean(details.privacyModeActive || privacy.isEnabled);
+    const privacyChangeCount = Math.max(
+      privacy.count,
+      Number(trader.privacyChanges || 0),
+      Number((prev && prev.privacyChangeCount) || 0)
+    );
+
+    const flags = faucetFlags.slice();
+    if (privacyModeActive) {
+      flags.push(privacyChangeCount > 0 ? `Privacy Mode Active (${privacyChangeCount}x)` : "Privacy Mode Active");
+    } else if (privacyChangeCount > 0) {
+      flags.push(`PrivacyMode diubah (${privacyChangeCount}x)`);
     }
 
-    const orderTxs = (Array.isArray(details.txs) ? details.txs : []).filter(
-      (x) => String(x.action || "").toLowerCase() === "placeorder"
+    const orderTxs = txs.filter(
+      (x) => String(x && x.action || "").toLowerCase() === "placeorder"
     );
 
     const preservedUsdt = typeof details.usdt === "number" ? details.usdt : (prev ? prev.usdt : null);
     const preservedAster = typeof details.aster === "number" ? details.aster : (prev ? prev.aster : null);
+    const latestTxTimestamp = txs.length && txs[0].timestamp ? Number(txs[0].timestamp) : (prev ? prev.latestTxTimestamp || null : null);
 
     auditCache[trader.id] = {
       aster: preservedAster,
@@ -661,9 +746,13 @@
       openPositions: typeof details.openPositions === "number" ? details.openPositions : null,
       stake: details.stake || 0,
       orderCount: orderTxs.length,
-      privacyModeActive: Boolean(details.privacyModeActive),
+      faucetFlags,
+      privacyModeActive,
+      privacyChangeCount,
+      privacyTxHashes: privacy.hashes,
       privacyReason: details.privacyReason || null,
       dexError: details.dexError || null,
+      latestTxTimestamp,
       flags,
       lastError: null,
       syncedAt: new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" })
@@ -672,7 +761,7 @@
     return auditCache[trader.id];
   }
 
-  function getSuspiciousReasons(trader) {
+  function getFaucetReasons(trader) {
     const reasons = [];
     const h = GC.utils.getRawSortedHistory(trader);
     if (h.length >= 2) {
@@ -683,8 +772,38 @@
       }
     }
     const cached = auditCache[trader.id];
-    if (cached && Array.isArray(cached.flags)) {
-      reasons.push(...cached.flags);
+    if (cached) {
+      if (Array.isArray(cached.faucetFlags)) {
+        reasons.push(...cached.faucetFlags);
+      } else if (Array.isArray(cached.flags)) {
+        // Kompatibilitas cache lama: abaikan label Privacy Mode agar tidak tercampur ke badge Faucet
+        reasons.push(...cached.flags.filter((f) => !/privacy/i.test(String(f))));
+      }
+    }
+    return reasons;
+  }
+
+  function getPrivacySummary(trader) {
+    const cached = auditCache[trader.id];
+    const active = Boolean(trader.privacyMode || (cached && cached.privacyModeActive));
+    const changeCount = Math.max(
+      Number(trader.privacyChanges || 0),
+      Number((cached && cached.privacyChangeCount) || 0)
+    );
+    return {
+      active,
+      changeCount,
+      reason: (cached && cached.privacyReason) || null
+    };
+  }
+
+  function getSuspiciousReasons(trader) {
+    const reasons = getFaucetReasons(trader);
+    const priv = getPrivacySummary(trader);
+    if (priv.active) {
+      reasons.push(priv.changeCount > 0 ? `Privacy Mode Active (${priv.changeCount}x)` : "Privacy Mode Active");
+    } else if (priv.changeCount > 0) {
+      reasons.push(`PrivacyMode diubah (${priv.changeCount}x)`);
     }
     return reasons;
   }
@@ -706,7 +825,7 @@
 
       if (snapshot.privacyModeActive) {
         if (GC.supabase && typeof GC.supabase.updateTraderPrivacyMode === "function") {
-          await GC.supabase.updateTraderPrivacyMode(trader.id, true);
+          await GC.supabase.updateTraderPrivacyMode(trader.id, true, auditInfo.privacyChangeCount);
         }
         if (reloadAfter) {
           await GC.supabase.loadFromSupabase({ refreshAdmin: true });
@@ -715,6 +834,7 @@
           newEq: Number(trader.equity),
           auditInfo,
           privacyModeActive: true,
+          privacyChangeCount: auditInfo.privacyChangeCount,
           skippedEquityUpdate: true,
           usdtSource: snapshot.usdtSource
         };
@@ -733,11 +853,15 @@
       }
 
       const insertSnapshot = newEq !== prevEq || !trader.history || !trader.history.length;
+      const resolvedOpenPositions = (snapshot.usdtSource === "dex_rpc" || (Array.isArray(snapshot.positions) && snapshot.positions.length > 0))
+        ? snapshot.openPositions
+        : undefined;
       await GC.supabase.updateTraderSyncedEquity(trader.id, {
         equity: newEq,
         prevRank: newPrevRank,
-        openPositions: snapshot.usdtSource === "dex_rpc" ? snapshot.openPositions : undefined,
+        openPositions: resolvedOpenPositions,
         privacyMode: false,
+        privacyChanges: auditInfo.privacyChangeCount,
         insertSnapshot
       });
 
@@ -748,6 +872,7 @@
         newEq,
         auditInfo,
         privacyModeActive: false,
+        privacyChangeCount: auditInfo.privacyChangeCount,
         usdtSource: snapshot.usdtSource,
         unrealizedPnlUsdt: snapshot.unrealizedPnlUsdt
       };
@@ -872,6 +997,8 @@
     fetchAsterAccountSnapshot,
     detectPrivacyMode,
     evaluateExplorerAudit,
+    getFaucetReasons,
+    getPrivacySummary,
     getSuspiciousReasons,
     recordSyncError,
     syncSingleTraderFromExplorer,

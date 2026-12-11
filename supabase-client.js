@@ -10,7 +10,7 @@
     SUPABASE_URL: "https://ddsrotfugraikjxkzmbi.supabase.co",
     SUPABASE_KEY: "sb_publishable_-xuourxcMFsT2KmAXn9r6g_8HCXUGP7",
     ASTER_EXPLORER_API: "https://explorer.asterdextestnet.com/explorer",
-    ASTER_EXPLORER_WEB: "https://asterdex-testnet.com/en/explorer/address/",
+    ASTER_EXPLORER_WEB: "https://www.asterdex-testnet.com/en/explorer/address/",
     // ASTER_EXPLORER_API adalah endpoint resmi Aster Testnet yang mendukung CORS langsung dari browser.
     // ASTER_DEX_RPC_API (opsional) dapat diisi jika tersedia endpoint DEX RPC Testnet/proxy yang mendukung CORS.
     ASTER_DEX_RPC_API: null,
@@ -61,6 +61,7 @@
     hasStartTimeColumn: false,
     hasRegistrationUrlColumn: false,
     hasPrivacyModeColumn: false,
+    hasPrivacyChangesColumn: false,
     hasPendingTable: true,
     lockedTraderId: null
   };
@@ -296,6 +297,7 @@
       }
       if (tradersRes.data && tradersRes.data.length) {
         runtime.hasPrivacyModeColumn = Object.prototype.hasOwnProperty.call(tradersRes.data[0], "privacy_mode");
+        runtime.hasPrivacyChangesColumn = Object.prototype.hasOwnProperty.call(tradersRes.data[0], "privacy_changes");
       }
 
       const snapshotsByTrader = {};
@@ -333,6 +335,7 @@
           openPositions: Number(tr.open_positions || 0),
           status: tr.status || "Active",
           privacyMode: Boolean(tr.privacy_mode),
+          privacyChanges: Number(tr.privacy_changes || 0),
           color: sanitizeHexColor(tr.color, "#e0c184"),
           history: snapshotsByTrader[tr.id] || []
         });
@@ -442,7 +445,7 @@
     }
   }
 
-  async function updateTraderSyncedEquity(traderId, { equity, prevRank, openPositions, privacyMode, insertSnapshot = false }) {
+  async function updateTraderSyncedEquity(traderId, { equity, prevRank, openPositions, privacyMode, privacyChanges, insertSnapshot = false }) {
     if (!runtime.sb) throw new Error("Supabase belum terhubung");
     const nowIso = new Date().toISOString();
     const updatePayload = {
@@ -455,6 +458,9 @@
     }
     if (runtime.hasPrivacyModeColumn && typeof privacyMode === "boolean") {
       updatePayload.privacy_mode = privacyMode;
+    }
+    if (runtime.hasPrivacyChangesColumn && typeof privacyChanges === "number" && Number.isFinite(privacyChanges)) {
+      updatePayload.privacy_changes = privacyChanges;
     }
     const { error: upErr } = await runtime.sb
       .from("traders")
@@ -474,11 +480,22 @@
     }
   }
 
-  async function updateTraderPrivacyMode(traderId, isActive) {
-    if (!runtime.sb || !runtime.hasPrivacyModeColumn) return;
+  async function updateTraderPrivacyMode(traderId, isActive, privacyChanges) {
+    if (!runtime.sb) return;
+    const payload = { updated_at: new Date().toISOString() };
+    let hasField = false;
+    if (runtime.hasPrivacyModeColumn) {
+      payload.privacy_mode = Boolean(isActive);
+      hasField = true;
+    }
+    if (runtime.hasPrivacyChangesColumn && typeof privacyChanges === "number" && Number.isFinite(privacyChanges)) {
+      payload.privacy_changes = privacyChanges;
+      hasField = true;
+    }
+    if (!hasField) return;
     const { error } = await runtime.sb
       .from("traders")
-      .update({ privacy_mode: Boolean(isActive), updated_at: new Date().toISOString() })
+      .update(payload)
       .eq("id", traderId);
     if (error) throw error;
   }
@@ -1013,10 +1030,14 @@
         const matchWallet = String(t.wallet || "").toLowerCase().includes(query);
         if (!matchHandle && !matchWallet) return false;
       }
-      const reasons = GC.aster ? GC.aster.getSuspiciousReasons(t) : [];
+      const faucetReasons = GC.aster && typeof GC.aster.getFaucetReasons === "function"
+        ? GC.aster.getFaucetReasons(t)
+        : (GC.aster ? GC.aster.getSuspiciousReasons(t) : []);
       const cached = GC.aster ? GC.aster.getAuditCache(t.id) : null;
-      const isPrivacy = Boolean(t.privacyMode || (cached && cached.privacyModeActive));
-      if (filterMode === "flagged") return reasons.length > 0 || isPrivacy;
+      const priv = GC.aster && typeof GC.aster.getPrivacySummary === "function"
+        ? GC.aster.getPrivacySummary(t)
+        : { active: Boolean(t.privacyMode || (cached && cached.privacyModeActive)), changeCount: Number(t.privacyChanges || 0) };
+      if (filterMode === "flagged") return faucetReasons.length > 0 || priv.active || priv.changeCount > 0;
       if (filterMode === "error") return Boolean(cached && cached.lastError);
       if (filterMode !== "all") return t.status === filterMode;
       return true;
@@ -1033,32 +1054,41 @@
     }
 
     listEl.innerHTML = filtered.map((t) => {
-      const reasons = GC.aster ? GC.aster.getSuspiciousReasons(t) : [];
+      const faucetReasons = GC.aster && typeof GC.aster.getFaucetReasons === "function"
+        ? GC.aster.getFaucetReasons(t)
+        : [];
       const cached = GC.aster ? GC.aster.getAuditCache(t.id) : null;
-      const isPrivacyActive = Boolean(t.privacyMode || (cached && cached.privacyModeActive));
-      const flagHtml = reasons.length
-        ? `<span class="warn-pill" title="${esc(reasons.join(" | "))}">Cek Faucet? (${esc(reasons[0])})</span>`
+      const priv = GC.aster && typeof GC.aster.getPrivacySummary === "function"
+        ? GC.aster.getPrivacySummary(t)
+        : { active: Boolean(t.privacyMode || (cached && cached.privacyModeActive)), changeCount: Number(t.privacyChanges || 0), reason: null };
+
+      const flagHtml = faucetReasons.length
+        ? `<span class="warn-pill" title="${esc(faucetReasons.join(" | "))}">Cek Faucet? (${esc(faucetReasons[0])})</span>`
         : "";
-      const privacyHtml = isPrivacyActive
-        ? `<span class="privacy-pill" style="margin-left:6px;" title="API Aster DEX menolak pembacaan saldo karena Privacy Mode aktif">Privacy Mode Active</span>`
-        : "";
+      const privacyHtml = priv.active
+        ? `<span class="privacy-pill" style="margin-left:6px;" title="${esc(priv.reason || "API Aster Explorer menyembunyikan saldo karena Privacy Mode aktif")}">Privacy Mode Active${priv.changeCount > 0 ? ` (${priv.changeCount}x)` : ""}</span>`
+        : (priv.changeCount > 0
+          ? `<span class="privacy-history-pill" style="margin-left:6px;" title="Jumlah transaksi ChangePrivacyMode yang tercatat">Privacy: ${priv.changeCount}x</span>`
+          : "");
 
       let radarHtml = `
         <div class="radar-strip">
-          <span>Belum di-sync dari Aster DEX &amp; Explorer &middot; Klik <strong>Sync</strong> untuk tarik Equity (Wallet + uPnL) &amp; cek saldo ASTER.</span>
+          <span>Belum di-sync dari Aster Explorer &middot; Klik <strong>Sync</strong> untuk tarik Equity Testnet, cek saldo ASTER, &amp; pantau Privacy Mode.</span>
         </div>
       `;
 
-      if (isPrivacyActive) {
+      if (priv.active) {
         const asterPart = cached && typeof cached.aster === "number"
           ? `<span class="${cached.aster > config.FAUCET_ASTER_CAP + 0.05 ? "warn-pill" : "ok-pill"}" style="margin-left:0;">ASTER: ${cached.aster.toFixed(2)}</span>`
           : "";
+        const changePart = priv.changeCount > 0 ? `<span>&middot;</span><span>ChangePrivacyMode: <strong style="color:#d8b4fe">${priv.changeCount}x</strong></span>` : "";
         const syncPart = cached && cached.syncedAt ? `<span>&middot;</span><span>Sync: ${esc(cached.syncedAt)}</span>` : "";
         radarHtml = `
           <div class="radar-strip">
             <span class="privacy-pill">Privacy Mode Active</span>
             ${asterPart}
-            <span style="color:#e9d5ff;">${esc((cached && cached.privacyReason) || "API Aster DEX menolak akses data akun (equity tidak ditimpa)")}</span>
+            ${changePart}
+            <span style="color:#e9d5ff;">${esc(priv.reason || "Saldo disembunyikan oleh Aster Explorer (butuh Viewer Pass — equity tidak ditimpa)")}</span>
             ${syncPart}
           </div>
         `;
@@ -1077,14 +1107,17 @@
         const sourceLabel = cached.usdtSource === "dex_rpc"
           ? "Equity DEX"
           : (cached.usdtSource === "explorer_testnet" ? "Equity Testnet" : "USDT Explorer (Fallback)");
-        const upnlPart = cached.usdtSource === "dex_rpc" && typeof cached.unrealizedPnlUsdt === "number"
-          ? `<span>&middot;</span><span>Wallet: <strong style="color:var(--text)">${fmtUsd(cached.walletBalanceUsdt)}</strong> / uPnL: <strong style="color:${cached.unrealizedPnlUsdt >= 0 ? "var(--green)" : "var(--red)"}">${cached.unrealizedPnlUsdt >= 0 ? "+" : ""}${fmtUsd(cached.unrealizedPnlUsdt)}</strong></span>`
+        const upnlPart = typeof cached.unrealizedPnlUsdt === "number"
+          ? `<span>&middot;</span><span>uPnL: <strong style="color:${cached.unrealizedPnlUsdt >= 0 ? "var(--green)" : "var(--red)"}">${cached.unrealizedPnlUsdt >= 0 ? "+" : ""}${fmtUsd(cached.unrealizedPnlUsdt)}</strong></span>`
           : "";
+        const privStatText = priv.changeCount > 0 ? `Public (${priv.changeCount}x ganti)` : "Public (0x)";
         radarHtml = `
           <div class="radar-strip">
             ${asterPart}
             <span>${esc(sourceLabel)}: <strong style="color:#fff">${fmtUsd(cached.usdt)}</strong></span>
             ${upnlPart}
+            <span>&middot;</span>
+            <span>Privacy: <strong style="color:${priv.changeCount > 0 ? "var(--gold)" : "var(--green)"}">${esc(privStatText)}</strong></span>
             <span>&middot;</span>
             <span>Order On-Chain: <strong style="color:var(--gold)">${Number(cached.orderCount || 0)} tx</strong></span>
             <span>&middot;</span>
