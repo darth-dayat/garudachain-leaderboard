@@ -1324,7 +1324,14 @@
       let activeScrollRaf = null;
       let stopActiveScroll = null;
 
-      function smoothScrollTo(targetOrSelector, duration = 680) {
+      function computeScrollDuration(absDistance, explicitDuration) {
+        if (explicitDuration !== undefined && explicitDuration !== null && Number.isFinite(Number(explicitDuration)) && Number(explicitDuration) > 0) {
+          return Math.max(180, Math.round(Number(explicitDuration)));
+        }
+        return Math.round(Math.min(1120, Math.max(620, 480 + Math.abs(absDistance || 0) * 0.42)));
+      }
+
+      function smoothScrollTo(targetOrSelector, duration) {
         const targetEl = typeof targetOrSelector === "string"
           ? document.querySelector(targetOrSelector)
           : targetOrSelector;
@@ -1358,10 +1365,8 @@
           return true;
         }
 
-        const startTime = (typeof performance !== "undefined" && typeof performance.now === "function")
-          ? performance.now()
-          : Date.now();
-        const dur = Math.max(180, Number(duration) || 680);
+        const dur = computeScrollDuration(Math.abs(distance), duration);
+        let startTime = null;
 
         const cancelInterrupt = () => {
           if (typeof stopActiveScroll === "function") stopActiveScroll();
@@ -1387,13 +1392,14 @@
         window.addEventListener("touchstart", cancelInterrupt, { passive: true });
         window.addEventListener("keydown", onKeyInterrupt, { passive: true });
 
-        const easeOutQuint = (t) => 1 - Math.pow(1 - t, 5);
+        const easeInOutCubic = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
         const step = (now) => {
           const ts = typeof now === "number" ? now : Date.now();
+          if (startTime === null) startTime = ts;
           const elapsed = Math.max(0, ts - startTime);
           const progress = Math.min(1, elapsed / dur);
-          const nextY = startY + distance * easeOutQuint(progress);
+          const nextY = startY + distance * easeInOutCubic(progress);
           jumpInstant(nextY);
           if (progress < 1) {
             activeScrollRaf = window.requestAnimationFrame(step);
@@ -1420,6 +1426,7 @@
         renderTeams,
         renderTradersTable,
         resetValueFlashTracking,
+        computeScrollDuration,
         smoothScrollTo,
         switchRoundWithTransition,
         renderAll
@@ -1434,7 +1441,7 @@
         const target = document.querySelector(href);
         if (!target) return;
         e.preventDefault();
-        smoothScrollTo(target, 680);
+        smoothScrollTo(target);
         if (window.history && typeof window.history.replaceState === "function") {
           try {
             window.history.replaceState(null, "", href);
