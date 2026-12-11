@@ -1189,6 +1189,91 @@
         }
       }
 
+      let activeScrollRaf = null;
+      let stopActiveScroll = null;
+
+      function smoothScrollTo(targetOrSelector, duration = 680) {
+        const targetEl = typeof targetOrSelector === "string"
+          ? document.querySelector(targetOrSelector)
+          : targetOrSelector;
+        if (!targetEl || typeof targetEl.getBoundingClientRect !== "function") return false;
+
+        if (typeof stopActiveScroll === "function") {
+          stopActiveScroll();
+        }
+
+        const startY = window.scrollY || window.pageYOffset || 0;
+        const rect = targetEl.getBoundingClientRect();
+        const docHeight = (document.documentElement && document.documentElement.scrollHeight) || 0;
+        const winHeight = window.innerHeight || 0;
+        const maxScroll = Math.max(0, docHeight - winHeight);
+        const targetY = Math.min(maxScroll, Math.max(0, startY + rect.top - 22));
+        const distance = targetY - startY;
+
+        const jumpInstant = (y) => {
+          try {
+            window.scrollTo({ top: y, left: 0, behavior: "instant" });
+          } catch {
+            window.scrollTo(0, y);
+          }
+        };
+
+        const reduced = typeof window.matchMedia === "function"
+          && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+        if (reduced || typeof window.requestAnimationFrame !== "function" || Math.abs(distance) < 2) {
+          jumpInstant(targetY);
+          return true;
+        }
+
+        const startTime = (typeof performance !== "undefined" && typeof performance.now === "function")
+          ? performance.now()
+          : Date.now();
+        const dur = Math.max(180, Number(duration) || 680);
+
+        const cancelInterrupt = () => {
+          if (typeof stopActiveScroll === "function") stopActiveScroll();
+        };
+        const onKeyInterrupt = (e) => {
+          if (["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " ", "Spacebar"].includes(e.key)) {
+            cancelInterrupt();
+          }
+        };
+
+        stopActiveScroll = () => {
+          if (activeScrollRaf !== null && typeof window.cancelAnimationFrame === "function") {
+            window.cancelAnimationFrame(activeScrollRaf);
+          }
+          activeScrollRaf = null;
+          window.removeEventListener("wheel", cancelInterrupt);
+          window.removeEventListener("touchstart", cancelInterrupt);
+          window.removeEventListener("keydown", onKeyInterrupt);
+          stopActiveScroll = null;
+        };
+
+        window.addEventListener("wheel", cancelInterrupt, { passive: true });
+        window.addEventListener("touchstart", cancelInterrupt, { passive: true });
+        window.addEventListener("keydown", onKeyInterrupt, { passive: true });
+
+        const easeOutQuint = (t) => 1 - Math.pow(1 - t, 5);
+
+        const step = (now) => {
+          const ts = typeof now === "number" ? now : Date.now();
+          const elapsed = Math.max(0, ts - startTime);
+          const progress = Math.min(1, elapsed / dur);
+          const nextY = startY + distance * easeOutQuint(progress);
+          jumpInstant(nextY);
+          if (progress < 1) {
+            activeScrollRaf = window.requestAnimationFrame(step);
+          } else if (typeof stopActiveScroll === "function") {
+            stopActiveScroll();
+          }
+        };
+
+        activeScrollRaf = window.requestAnimationFrame(step);
+        return true;
+      }
+
       GC.ui = {
         computeChartWindow,
         buildAlignedChartSeries,
@@ -1203,8 +1288,26 @@
         renderTeams,
         renderTradersTable,
         resetValueFlashTracking,
+        smoothScrollTo,
         renderAll
       };
+
+      document.addEventListener("click", (e) => {
+        if (!e.target || typeof e.target.closest !== "function") return;
+        const link = e.target.closest('a[href^="#"]');
+        if (!link) return;
+        const href = link.getAttribute("href");
+        if (!href || href.length <= 1 || !href.startsWith("#")) return;
+        const target = document.querySelector(href);
+        if (!target) return;
+        e.preventDefault();
+        smoothScrollTo(target, 680);
+        if (window.history && typeof window.history.replaceState === "function") {
+          try {
+            window.history.replaceState(null, "", href);
+          } catch {}
+        }
+      });
 
       document.getElementById("resetZoomBtn").addEventListener("click", () => {
         if (tvChart) tvChart.timeScale().fitContent();
