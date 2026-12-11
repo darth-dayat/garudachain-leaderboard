@@ -186,6 +186,12 @@
     if (!badge) return;
     badge.textContent = text;
     badge.style.color = colorVar || "var(--muted)";
+    if (badge.classList) {
+      badge.classList.toggle("is-live", colorVar === "var(--green)");
+      badge.classList.toggle("is-warn", colorVar === "var(--amber)");
+      badge.classList.toggle("is-err", colorVar === "var(--red)");
+      badge.classList.toggle("is-loading", !colorVar);
+    }
   }
 
   function getRound() {
@@ -1404,6 +1410,11 @@
     });
     document.getElementById("closeAdminBtn").addEventListener("click", () => modal.classList.remove("open"));
     modal.addEventListener("click", (e) => { if (e.target === modal) modal.classList.remove("open"); });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && modal.classList.contains("open")) {
+        modal.classList.remove("open");
+      }
+    });
 
     document.getElementById("modalRoundSelect").addEventListener("change", (e) => {
       state.activeRound = e.target.value;

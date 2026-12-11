@@ -4,7 +4,13 @@
   const GC = (window.GC = window.GC || {});
 
   let isSyncing = false;
+  let activeSyncPromise = null;
   let autoSyncTimerId = null;
+  let autoSyncCountdownId = null;
+  let autoSyncIntervalSec = 0;
+  let autoSyncNextRunAt = 0;
+  let autoSyncGeneration = 0;
+  let skippedOverlapTicks = 0;
   let auditCache = {};
 
   try {
@@ -885,86 +891,208 @@
     }
   }
 
+  function formatAutoSyncInterval(seconds) {
+    const sec = Math.max(0, Math.round(Number(seconds) || 0));
+    if (sec === 0) return { short: "Off", long: "dimatikan" };
+    if (sec < 60) return { short: `${sec}s`, long: `${sec} detik` };
+    if (sec % 60 === 0) return { short: `${sec / 60}m`, long: `${sec / 60} menit` };
+    return { short: `${sec}s`, long: `${sec} detik` };
+  }
+
+  function formatCountdownShort(ms) {
+    const totalSec = Math.max(0, Math.ceil(ms / 1000));
+    if (totalSec >= 60) {
+      const m = Math.floor(totalSec / 60);
+      const s = totalSec % 60;
+      return `${m}m ${String(s).padStart(2, "0")}s`;
+    }
+    return `${totalSec}s`;
+  }
+
+  function updateAutoSyncBadge() {
+    const badge = document.getElementById("autoSyncFooterBadge");
+    const toolbar = typeof document.querySelector === "function"
+      ? document.querySelector("#tabUpdate .sync-toolbar")
+      : null;
+
+    if (toolbar && toolbar.classList) {
+      toolbar.classList.toggle("is-syncing", isSyncing);
+    }
+
+    if (!badge) return;
+    if (autoSyncIntervalSec <= 0 || !GC.runtime.currentUser) {
+      badge.style.display = "none";
+      if (badge.classList) {
+        badge.classList.remove("is-active");
+        badge.classList.remove("is-syncing");
+      }
+      return;
+    }
+
+    badge.style.display = "inline-flex";
+    if (badge.classList) badge.classList.add("is-active");
+    const label = formatAutoSyncInterval(autoSyncIntervalSec).short;
+
+    if (isSyncing) {
+      if (badge.classList) badge.classList.add("is-syncing");
+      badge.textContent = `Auto-Sync ${label} · Syncing...`;
+    } else {
+      if (badge.classList) badge.classList.remove("is-syncing");
+      const rem = Math.max(0, autoSyncNextRunAt - Date.now());
+      badge.textContent = `Auto-Sync ${label} · ${formatCountdownShort(rem)}`;
+    }
+  }
+
+  function clearAutoSyncTimers() {
+    if (autoSyncTimerId !== null) {
+      clearTimeout(autoSyncTimerId);
+      autoSyncTimerId = null;
+    }
+    if (autoSyncCountdownId !== null) {
+      clearInterval(autoSyncCountdownId);
+      autoSyncCountdownId = null;
+    }
+  }
+
+  function scheduleAutoSyncTick(gen, delayMs) {
+    if (gen !== autoSyncGeneration || autoSyncIntervalSec <= 0) return;
+    if (autoSyncTimerId !== null) {
+      clearTimeout(autoSyncTimerId);
+      autoSyncTimerId = null;
+    }
+    autoSyncNextRunAt = Date.now() + delayMs;
+    autoSyncTimerId = setTimeout(() => {
+      handleAutoSyncTick(gen);
+    }, delayMs);
+    updateAutoSyncBadge();
+  }
+
+  async function handleAutoSyncTick(gen) {
+    if (gen !== autoSyncGeneration || autoSyncIntervalSec <= 0) return;
+    if (!GC.runtime.currentUser || !GC.runtime.sb) {
+      setAutoSyncInterval(0);
+      return;
+    }
+
+    if (isSyncing) {
+      skippedOverlapTicks++;
+      updateAutoSyncBadge();
+      if (activeSyncPromise) {
+        activeSyncPromise.finally(() => {
+          if (gen === autoSyncGeneration && autoSyncIntervalSec > 0) {
+            scheduleAutoSyncTick(gen, autoSyncIntervalSec * 1000);
+          }
+        });
+      } else {
+        scheduleAutoSyncTick(gen, autoSyncIntervalSec * 1000);
+      }
+      return;
+    }
+
+    await runBatchExplorerSync({ silent: true });
+    if (gen === autoSyncGeneration && autoSyncIntervalSec > 0) {
+      scheduleAutoSyncTick(gen, autoSyncIntervalSec * 1000);
+    }
+  }
+
   async function runBatchExplorerSync({ silent = false } = {}) {
+    if (isSyncing) {
+      skippedOverlapTicks++;
+      return { skipped: true, reason: "already_syncing" };
+    }
     const round = GC.utils.getRound();
-    if (!round || !GC.runtime.sb || !GC.runtime.currentUser || isSyncing) return;
+    if (!round || !GC.runtime.sb || !GC.runtime.currentUser) {
+      return { skipped: true, reason: "unavailable" };
+    }
     if (!round.traders.length) {
       if (!silent) GC.utils.showToast("Belum ada peserta di ronde ini untuk di-sync");
-      return;
+      return { skipped: true, reason: "empty" };
     }
 
     isSyncing = true;
     const btn = document.getElementById("syncAllExplorerBtn");
     const progressEl = document.getElementById("syncProgressText");
     if (btn) btn.disabled = true;
+    updateAutoSyncBadge();
 
-    const preOrder = GC.utils.getByStatusSorted(round, "Active");
-    const preRankMap = new Map(preOrder.map((t, idx) => [t.id, idx + 1]));
+    activeSyncPromise = (async () => {
+      const preOrder = GC.utils.getByStatusSorted(round, "Active");
+      const preRankMap = new Map(preOrder.map((t, idx) => [t.id, idx + 1]));
 
-    let okCount = 0;
-    let privacyCount = 0;
-    let failCount = 0;
-    let flagCount = 0;
+      let okCount = 0;
+      let privacyCount = 0;
+      let failCount = 0;
+      let flagCount = 0;
 
-    for (let i = 0; i < round.traders.length; i++) {
-      const t = round.traders[i];
-      if (progressEl) {
-        progressEl.textContent = `Menyinkronkan (${i + 1}/${round.traders.length}): ${t.handle}...`;
-      }
       try {
-        const res = await syncSingleTraderFromExplorer(t, round, {
-          reloadAfter: false,
-          preRankMap
-        });
-        if (res.privacyModeActive) {
-          privacyCount++;
-        } else {
-          okCount++;
+        for (let i = 0; i < round.traders.length; i++) {
+          const t = round.traders[i];
+          if (progressEl) {
+            progressEl.textContent = `Menyinkronkan (${i + 1}/${round.traders.length}): ${t.handle}...`;
+          }
+          try {
+            const res = await syncSingleTraderFromExplorer(t, round, {
+              reloadAfter: false,
+              preRankMap
+            });
+            if (res.privacyModeActive) {
+              privacyCount++;
+            } else {
+              okCount++;
+            }
+            if (res.auditInfo && res.auditInfo.flags.length) flagCount++;
+          } catch (err) {
+            console.warn(`Sync gagal untuk ${t.handle}:`, err);
+            failCount++;
+          }
+          await new Promise((r) => setTimeout(r, 180));
         }
-        if (res.auditInfo && res.auditInfo.flags.length) flagCount++;
-      } catch (err) {
-        console.warn(`Sync gagal untuk ${t.handle}:`, err);
-        failCount++;
+
+        await GC.supabase.loadFromSupabase({ refreshAdmin: true });
+
+        const nowStr = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+        if (progressEl) {
+          progressEl.textContent = `Terakhir sync ${nowStr}: ${okCount} berhasil, ${privacyCount} Privacy Mode, ${failCount} gagal, ${flagCount} perlu cek faucet.`;
+        }
+        if (!silent) {
+          const parts = [`${okCount} OK`];
+          if (privacyCount) parts.push(`${privacyCount} Privacy Mode`);
+          if (failCount) parts.push(`${failCount} gagal`);
+          if (flagCount) parts.push(`${flagCount} peringatan`);
+          GC.utils.showToast(`Sync selesai (${parts.join(", ")})`);
+        }
+        return { skipped: false, okCount, privacyCount, failCount, flagCount };
+      } finally {
+        isSyncing = false;
+        activeSyncPromise = null;
+        if (btn) btn.disabled = false;
+        updateAutoSyncBadge();
       }
-      await new Promise((r) => setTimeout(r, 180));
-    }
+    })();
 
-    isSyncing = false;
-    await GC.supabase.loadFromSupabase({ refreshAdmin: true });
-    if (btn) btn.disabled = false;
-
-    const nowStr = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-    if (progressEl) {
-      progressEl.textContent = `Terakhir sync ${nowStr}: ${okCount} berhasil, ${privacyCount} Privacy Mode, ${failCount} gagal, ${flagCount} perlu cek faucet.`;
-    }
-    if (!silent) {
-      const parts = [`${okCount} OK`];
-      if (privacyCount) parts.push(`${privacyCount} Privacy Mode`);
-      if (failCount) parts.push(`${failCount} gagal`);
-      if (flagCount) parts.push(`${flagCount} peringatan`);
-      GC.utils.showToast(`Sync selesai (${parts.join(", ")})`);
-    }
+    return activeSyncPromise;
   }
 
   function setAutoSyncInterval(seconds) {
-    if (autoSyncTimerId) {
-      clearInterval(autoSyncTimerId);
-      autoSyncTimerId = null;
-    }
-    const badge = document.getElementById("autoSyncFooterBadge");
-    const sec = Number(seconds) || 0;
+    autoSyncGeneration++;
+    clearAutoSyncTimers();
+    const sec = Math.max(0, Math.round(Number(seconds) || 0));
+
     if (sec > 0 && GC.runtime.currentUser) {
-      autoSyncTimerId = setInterval(() => {
-        if (GC.runtime.currentUser && GC.runtime.sb && !isSyncing) {
-          runBatchExplorerSync({ silent: true });
+      autoSyncIntervalSec = sec;
+      const gen = autoSyncGeneration;
+      scheduleAutoSyncTick(gen, sec * 1000);
+      autoSyncCountdownId = setInterval(() => {
+        if (gen !== autoSyncGeneration || autoSyncIntervalSec <= 0) {
+          clearAutoSyncTimers();
+          return;
         }
-      }, sec * 1000);
-      if (badge) {
-        badge.style.display = "inline-block";
-        badge.textContent = `Auto-Sync ${Math.round(sec / 60)}m ON`;
-      }
-    } else if (badge) {
-      badge.style.display = "none";
+        updateAutoSyncBadge();
+      }, 1000);
+    } else {
+      autoSyncIntervalSec = 0;
+      autoSyncNextRunAt = 0;
+      updateAutoSyncBadge();
     }
   }
 
@@ -974,7 +1102,8 @@
       autoSel.addEventListener("change", (e) => {
         const sec = Number(e.target.value) || 0;
         setAutoSyncInterval(sec);
-        GC.utils.showToast(sec > 0 ? `Auto-Sync aktif tiap ${Math.round(sec / 60)} menit` : "Auto-Sync dimatikan");
+        const label = formatAutoSyncInterval(sec).long;
+        GC.utils.showToast(sec > 0 ? `Auto-Sync aktif tiap ${label}` : "Auto-Sync dimatikan");
       });
     }
 
@@ -1004,6 +1133,17 @@
     syncSingleTraderFromExplorer,
     runBatchExplorerSync,
     setAutoSyncInterval,
+    formatAutoSyncInterval,
+    getAutoSyncState: () => ({
+      active: autoSyncIntervalSec > 0,
+      intervalSec: autoSyncIntervalSec,
+      intervalMs: autoSyncIntervalSec * 1000,
+      isSyncing,
+      nextRunAt: autoSyncNextRunAt,
+      skippedOverlapTicks,
+      hasTimer: autoSyncTimerId !== null,
+      hasCountdownTimer: autoSyncCountdownId !== null
+    }),
     initAsterSyncUI
   };
 })();

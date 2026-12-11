@@ -16,7 +16,7 @@
     <div class="config-alert" id="configAlert"></div>
 
     <!-- Top Navbar -->
-    <header class="topbar">
+    <header class="topbar reveal-stagger" style="--stagger:0;">
       <div class="brand">
         <div class="brand-logo">
           <div class="brand-logo-inner">
@@ -62,7 +62,7 @@
     </header>
 
     <!-- Page Title & Controls -->
-    <div class="header-row">
+    <div class="header-row reveal-stagger" style="--stagger:1;">
       <div>
         <h2 class="page-title">Competition Leaderboard</h2>
         <p class="page-desc">
@@ -80,13 +80,13 @@
     </div>
 
     <!-- Announcement Banner -->
-    <div class="banner">
+    <div class="banner reveal-stagger" style="--stagger:2;">
       <span class="banner-tag">Notice</span>
       <span id="announcementText">Memuat data kompetisi dari Supabase...</span>
     </div>
 
     <!-- Summary Cards -->
-    <section class="stats-grid">
+    <section class="stats-grid reveal-stagger" style="--stagger:3;">
       <div class="stat-card">
         <div class="stat-label">Entrants</div>
         <div class="stat-value gold-val" id="entrantsCount">--</div>
@@ -100,7 +100,7 @@
     </section>
 
     <!-- Equity Top 10 Chart -->
-    <section class="panel">
+    <section class="panel reveal-stagger" style="--stagger:4;">
       <div class="panel-header">
         <div class="panel-title">
           <span>Equity &middot; top 10</span>
@@ -120,7 +120,7 @@
     </section>
 
     <!-- Teams Table -->
-    <section class="panel" id="teamsPanel">
+    <section class="panel reveal-stagger" id="teamsPanel" style="--stagger:5;">
       <div class="panel-header">
         <div class="panel-title">Teams <span id="teamsCountBadge" style="font-family:var(--mono);font-size:12px;color:var(--muted);font-weight:400;"></span></div>
         <div class="panel-hint" id="teamVolLabel">Minimum volume: $25,000</div>
@@ -136,13 +136,15 @@
               <th class="num">Multiple</th>
             </tr>
           </thead>
-          <tbody id="teamsBody"></tbody>
+          <tbody id="teamsBody">
+            <tr class="shimmer-row"><td colspan="5"><span class="shimmer-bar" style="width:64%;"></span></td></tr>
+          </tbody>
         </table>
       </div>
     </section>
 
     <!-- Individual Solo Traders Table -->
-    <section class="panel" id="leaderboard-table">
+    <section class="panel reveal-stagger" id="leaderboard-table" style="--stagger:6;">
       <div class="panel-header">
         <div class="panel-title">Traders (Solo) <span id="tradersCountBadge" style="font-family:var(--mono);font-size:12px;color:var(--muted);font-weight:400;"></span></div>
         <div class="panel-hint">Klik baris Top 10 untuk fokus di grafik &middot; Klik alamat 0x... untuk cek Explorer</div>
@@ -161,19 +163,23 @@
               <th class="num">Status</th>
             </tr>
           </thead>
-          <tbody id="tradersBody"></tbody>
+          <tbody id="tradersBody">
+            <tr class="shimmer-row"><td colspan="8"><span class="shimmer-bar" style="width:78%;"></span></td></tr>
+            <tr class="shimmer-row"><td colspan="8"><span class="shimmer-bar" style="width:62%;"></span></td></tr>
+            <tr class="shimmer-row"><td colspan="8"><span class="shimmer-bar" style="width:70%;"></span></td></tr>
+          </tbody>
         </table>
       </div>
     </section>
 
     <!-- Footer -->
-    <footer class="footer">
+    <footer class="footer reveal-stagger" style="--stagger:7;">
       <div>
         <strong>Garuda Chain ID</strong> &middot; Padang Web3 Community &middot;
         <a href="https://bit.ly/KomunitasGarudaChain" target="_blank" rel="noopener noreferrer">bit.ly/KomunitasGarudaChain</a>
       </div>
       <div class="footer-right">
-        <span class="sync-badge" id="autoSyncFooterBadge" style="display:none;color:var(--gold);border-color:var(--gold-border);"></span>
+        <span class="sync-badge" id="autoSyncFooterBadge" style="display:none;"></span>
         <span class="sync-badge" id="syncStatusBadge">Menghubungkan...</span>
         <svg width="12" height="12" viewBox="0 0 24 24" fill="#E0C184">
           <path d="M12 2L14.6 9.4L22 12L14.6 14.6L12 22L9.4 14.6L2 12L9.4 9.4L12 2Z"/>
@@ -259,6 +265,8 @@
             <div class="sync-toolbar-actions">
               <select class="inline-select" id="autoSyncIntervalSelect" title="Auto-Sync berkala selama halaman ini terbuka">
                 <option value="0">Auto-Sync: Off</option>
+                <option value="30">Auto-Sync: 30 Detik</option>
+                <option value="60">Auto-Sync: 1 Menit</option>
                 <option value="120">Auto-Sync: 2 Menit</option>
                 <option value="300">Auto-Sync: 5 Menit</option>
               </select>
@@ -559,6 +567,13 @@
       let tvChart = null;
       let tvResizeObserver = null;
       const seriesMap = new Map();
+      const renderedMetricCache = new Map();
+      const initializedFlashRounds = new Set();
+
+      function resetValueFlashTracking() {
+        renderedMetricCache.clear();
+        initializedFlashRounds.clear();
+      }
 
       function computeChartWindow(round, top10) {
         const { getRawSortedHistory } = GC.utils;
@@ -932,6 +947,10 @@
         tbody.innerHTML = stats.map((row, idx) => {
           const rank = idx + 1;
           const rankCls = rank <= 3 ? `rank-${rank}` : "";
+          const rowRankCls = rank <= 3 ? `top-rank-${rank}` : "";
+          const rankHtml = rank <= 3
+            ? `<span class="rank-badge rank-badge-${rank}">${rank}</span>`
+            : `${rank}`;
           const pct = Math.min(100, (row.totalVol / Math.max(1, round.minTeamVolume)) * 100);
           const teamColor = sanitizeHexColor(row.team.color);
           const avatars = row.members.slice(0, 5).map((m) =>
@@ -942,8 +961,8 @@
             : "";
 
           return `
-            <tr>
-              <td class="${rankCls}">${rank}</td>
+            <tr class="${rowRankCls}">
+              <td class="${rankCls}">${rankHtml}</td>
               <td>
                 <div style="display:flex;align-items:center;gap:12px;">
                   <span style="color:${esc(teamColor)};font-weight:700;">${esc(row.team.name)}</span>
@@ -1006,9 +1025,27 @@
           return;
         }
 
+        const roundKey = String(round.id || "default");
+        const canFlash = initializedFlashRounds.has(roundKey);
+        const getFlashClasses = (trader) => {
+          const cacheKey = `${roundKey}:${trader.id}`;
+          const eqNum = Number(trader.equity || 0);
+          const prev = renderedMetricCache.get(cacheKey);
+          renderedMetricCache.set(cacheKey, { equity: eqNum });
+          if (!canFlash || !prev) return { rowCls: "", cellCls: "" };
+          const diffEq = eqNum - prev.equity;
+          if (diffEq > 0.0001) return { rowCls: "row-flash-up", cellCls: "cell-flash-up" };
+          if (diffEq < -0.0001) return { rowCls: "row-flash-down", cellCls: "cell-flash-down" };
+          return { rowCls: "", cellCls: "" };
+        };
+
         const activeRows = activeTraders.map((t, idx) => {
           const rank = idx + 1;
           const rankCls = rank <= 3 ? `rank-${rank}` : "";
+          const rowRankCls = rank <= 3 ? `top-rank-${rank}` : "";
+          const rankHtml = rank <= 3
+            ? `<span class="rank-badge rank-badge-${rank}">${rank}</span>`
+            : `${rank}`;
           const diff = (t.prevRank || rank) - rank;
           let deltaHtml = `<span class="delta-flat">&ndash;</span>`;
           if (diff > 0) deltaHtml = `<span class="delta-up">&#9650; ${diff}</span>`;
@@ -1020,10 +1057,12 @@
           const initials = t.handle.replace(/^@/, "").slice(0, 2).toUpperCase();
           const inTop10 = top10.some((x) => x.id === t.id);
           const safeColor = sanitizeHexColor(t.color);
+          const flash = getFlashClasses(t);
+          const trClasses = [rowRankCls, flash.rowCls].filter(Boolean).join(" ");
 
           return `
-            <tr data-trader-id="${esc(t.id)}" style="${inTop10 ? "cursor:pointer;" : ""}" title="${inTop10 ? "Klik untuk fokus di grafik" : ""}">
-              <td class="${rankCls}">${rank}</td>
+            <tr data-trader-id="${esc(t.id)}" class="${trClasses}" style="${inTop10 ? "cursor:pointer;" : ""}" title="${inTop10 ? "Klik untuk fokus di grafik" : ""}">
+              <td class="${rankCls}">${rankHtml}</td>
               <td>${deltaHtml}</td>
               <td>
                 <div class="trader-cell">
@@ -1034,8 +1073,8 @@
                   ${renderWalletHtml(t.wallet)}
                 </div>
               </td>
-              <td class="num" style="font-weight:700;color:#fff;">${fmtUsd(t.equity)}</td>
-              <td class="num ${roiCls}">${roi >= 0 ? "+" : ""}${roi.toFixed(2)}%</td>
+              <td class="num ${flash.cellCls}" style="font-weight:700;color:#fff;">${fmtUsd(t.equity)}</td>
+              <td class="num ${roiCls} ${flash.cellCls}">${roi >= 0 ? "+" : ""}${roi.toFixed(2)}%</td>
               <td class="num" style="color:var(--muted);">${Number(t.openPositions || 0)}</td>
               <td class="num privacy-col">${renderPrivacyCellHtml(t)}</td>
               <td class="num"><span class="status-pill">${esc(t.status)}</span></td>
@@ -1055,9 +1094,10 @@
             const roiCls = roi >= 0 ? "roi-pos" : "roi-neg";
             const team = teamMap[t.teamId];
             const initials = t.handle.replace(/^@/, "").slice(0, 2).toUpperCase();
+            const flash = getFlashClasses(t);
 
             return `
-              <tr class="review-row">
+              <tr class="review-row ${flash.rowCls}">
                 <td class="rank-rev">REV</td>
                 <td><span class="delta-flat">&ndash;</span></td>
                 <td>
@@ -1069,8 +1109,8 @@
                     ${renderWalletHtml(t.wallet)}
                   </div>
                 </td>
-                <td class="num" style="color:#eceae4;">${fmtUsd(t.equity)}</td>
-                <td class="num ${roiCls}">${roi >= 0 ? "+" : ""}${roi.toFixed(2)}%</td>
+                <td class="num ${flash.cellCls}" style="color:#eceae4;">${fmtUsd(t.equity)}</td>
+                <td class="num ${roiCls} ${flash.cellCls}">${roi >= 0 ? "+" : ""}${roi.toFixed(2)}%</td>
                 <td class="num" style="color:var(--muted);">${Number(t.openPositions || 0)}</td>
                 <td class="num privacy-col">${renderPrivacyCellHtml(t)}</td>
                 <td class="num"><span class="status-review">Under Review</span></td>
@@ -1091,9 +1131,10 @@
             const roiCls = roi >= 0 ? "roi-pos" : "roi-neg";
             const team = teamMap[t.teamId];
             const initials = t.handle.replace(/^@/, "").slice(0, 2).toUpperCase();
+            const flash = getFlashClasses(t);
 
             return `
-              <tr class="dq-row">
+              <tr class="dq-row ${flash.rowCls}">
                 <td class="rank-dq">DQ</td>
                 <td><span class="delta-flat">&ndash;</span></td>
                 <td>
@@ -1105,8 +1146,8 @@
                     ${renderWalletHtml(t.wallet)}
                   </div>
                 </td>
-                <td class="num" style="color:#d6d3cb;">${fmtUsd(t.equity)}</td>
-                <td class="num ${roiCls}">${roi >= 0 ? "+" : ""}${roi.toFixed(2)}%</td>
+                <td class="num ${flash.cellCls}" style="color:#d6d3cb;">${fmtUsd(t.equity)}</td>
+                <td class="num ${roiCls} ${flash.cellCls}">${roi >= 0 ? "+" : ""}${roi.toFixed(2)}%</td>
                 <td class="num" style="color:var(--muted);">${Number(t.openPositions || 0)}</td>
                 <td class="num privacy-col">${renderPrivacyCellHtml(t)}</td>
                 <td class="num"><span class="status-dq">Disqualified</span></td>
@@ -1115,6 +1156,7 @@
           }).join("");
         }
 
+        initializedFlashRounds.add(roundKey);
         tbody.innerHTML = activeRows + reviewSection + dqSection;
 
         tbody.querySelectorAll("tr[data-trader-id]").forEach((tr) => {
@@ -1160,6 +1202,7 @@
         renderChart,
         renderTeams,
         renderTradersTable,
+        resetValueFlashTracking,
         renderAll
       };
 
